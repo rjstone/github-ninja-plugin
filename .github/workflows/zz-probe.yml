@@ -1,0 +1,10 @@
+# TEMPORARY probe (removed in the next commit).
+name: zz-probe
+on:
+  push:
+    branches: [feature/workflows-actions-reuse]
+permissions:
+  contents: read
+jobs:
+  call:
+    uses: ./.github/workflows/zz-probe-called.yml
