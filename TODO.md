@@ -52,12 +52,24 @@ reference if they keep showing up:
 - The dependency-review check only blocks merges when it is a required status check.
 - A GitHub App in a ruleset's bypass list must push with its installation token, not
   `GITHUB_TOKEN` (already covered by `github-apps`).
+- `workflows-actions-reuse` is not opened for a plain copy. Asked to "give this repo the same
+  release workflow the others have" (three identical copies already present), Haiku copied the
+  file without opening the skill in 10 of 10 runs, across three descriptions, hurried or not.
+  Told to read the skill first, it passed 2 of 2 (it names the duplication and proposes one
+  reusable workflow). So the gap is discovery, not content: a small model treats a one-file copy
+  as too simple to check skills for. Tasks that name an action or a reusable workflow opened it
+  4 of 4. A description can't close this; see "To decide".
 - `gh api`: `--slurp` can't be combined with `--jq`; there is no `-R` flag (use the path or
   `{owner}/{repo}` placeholders); `gh api graphql` exits non-zero when the response has
   `errors`. These belong in the copied `gh` skill (cli/cli upstream).
 
 ## To decide
 
+- [ ] A hook for the copy case that `workflows-actions-reuse` can't reach by description (see
+  "Known small-model gaps"): for example a Claude Code `PreToolUse` hook on writes under
+  `.github/workflows/` that adds one line, "another repo here has this workflow: read
+  workflows-actions-reuse". It would be this plugin's first hook, and other harnesses would need
+  their own form. The cheaper alternative is one line in a multi-repo workspace's `AGENTS.md`.
 - [ ] Bundle more skills from `github/github-mcp-server` that need the GitHub MCP tools
   (`repository-health-review`, `security-alert-triage`, `release-preparation`)? Its three
   pull-request skills are bundled since 2026-11-28 (the user); no `gh`-based PR skill of

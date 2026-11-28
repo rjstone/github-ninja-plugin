@@ -1,6 +1,6 @@
 ---
 name: workflows-actions-reuse
-description: 'Use before copying a GitHub Actions workflow or CI script from one repository into another ("give this repo the same CI / release workflow as the others"), even for a quick one-file copy; when the same workflow, job or steps live in several repositories; when creating a reusable workflow (workflow_call), a composite, JavaScript or Docker action, or a shared CI repository; or when a called workflow cannot find its scripts, permissions, env values or secrets.'
+description: 'Use before adding or copying a file under .github/workflows/ when another repository of the same owner already has workflows, even for a quick one-file copy ("give this repo the same CI as the others"); when asked to centralize or share CI, move duplicated workflows or CI scripts into one place, or stop repeating the same fix in several repositories; when creating a reusable workflow (workflow_call), a composite, JavaScript or Docker action, or a shared CI repository; or when a called workflow cannot find its scripts, permissions, env values or secrets.'
 metadata:
   version: "0.1.0"
 ---
