@@ -38,6 +38,7 @@ may follow.
 | `github-mcp-config` | Adding GitHub's official MCP server when a skill needs its tools and none is configured: check for an existing one, remote (PAT, or OAuth on Copilot hosts) vs local (OAuth without a token), per-harness token syntax, toolsets and read-only | this repo |
 | `security-advisories` | Handling vulnerabilities on GitHub: private vulnerability reporting, SECURITY.md, editing the reported draft advisory, temporary private fork, CVE request, credits, publishing, when Dependabot alerts, reporting upstream | this repo |
 | `gh-attach` | Uploading screenshots and files to PRs, issues and comments, and downloading attachments, with the `gh attach` extension | [sudosubin/gh-attach](https://github.com/sudosubin/gh-attach) |
+| `workflows-actions-reuse` | Sharing CI between repos: when a copied workflow should become a reusable workflow, when steps deserve an action (and when a script is enough), the rules a called workflow runs under, how it reaches its own scripts, refs, safety and testing of a shared CI repo | this repo |
 
 Most skills are copied from their upstream repositories (all MIT; see
 [NOTICE](NOTICE)), each pinned to an upstream commit in its `metadata.upstream`. Each copied

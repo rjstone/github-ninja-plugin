@@ -27,10 +27,6 @@ Smaller or niche: none open.
 
 ## Out of scope (the user, 2026-11-28)
 
-- **Writing actions and reusable workflows** (`workflow_call`, composite, JavaScript and Docker
-  actions, Marketplace publishing): a large topic of its own. awesome-copilot has only an
-  instructions file (`github-actions-ci-cd-best-practices`) and an agent
-  (`github-actions-expert`) for *using* Actions.
 - **Discussions, wikis, gists**: simple features agents rarely use directly.
 - **Organization and enterprise administration** (teams, roles, SSO, audit log): risky for
   agents to act on.
