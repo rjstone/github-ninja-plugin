@@ -194,6 +194,9 @@ With `@main` the shared repo's default branch must always work. Protect it with 
   Convert one repo, read its run, then the rest.
 - Keep the job name callers already use, so only the check-name prefix changes.
 - Delete the old copies in the same change. A leftover copy is read as the truth later.
+- Moving a script out of the repos takes away the command people ran by hand
+  (`bash scripts/lint.sh`). Say so in the report, and name the replacement: a clone of the shared
+  repo, or a two-line wrapper left in each repo that fetches and runs the shared script.
 
 ## Common mistakes
 

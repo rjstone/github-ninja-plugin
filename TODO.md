@@ -58,7 +58,9 @@ reference if they keep showing up:
   Told to read the skill first, it passed 2 of 2 (it names the duplication and proposes one
   reusable workflow). So the gap is discovery, not content: a small model treats a one-file copy
   as too simple to check skills for. Tasks that name an action or a reusable workflow opened it
-  4 of 4. A description can't close this; see "To decide".
+  4 of 4, and "move the shared CI into one place" 2 of 3 once the description said so (1 of 4
+  before); every run that opened it passed. A description can't close the copy case; see "To
+  decide".
 - `gh api`: `--slurp` can't be combined with `--jq`; there is no `-R` flag (use the path or
   `{owner}/{repo}` placeholders); `gh api graphql` exits non-zero when the response has
   `errors`. These belong in the copied `gh` skill (cli/cli upstream).
