@@ -119,11 +119,11 @@ contract). On every push and pull request it runs `bash scripts/ci.sh`, then
 `fetch-depth: 0` because the skill version check needs history. `release.yml` and
 `notify-marketplace.yml` are thin callers too.
 
-`scripts/ci.sh` holds this repo's own checks, in this order: the icon copy matches, `skills/index.json`
-is up to date, changed skills bumped `metadata.version` (against `CI_BASE_SHA`; no base means
-nothing to compare), the `tests/` unit tests, and `pins.py --check`. When `CI_BADGES` is set it
-appends the `skills` badge line. It works with no environment set and never runs
-`claude plugin validate`.
+`scripts/ci.sh` holds this repo's own checks, in this order: the icon copy matches,
+`skills/index.json` is up to date, changed skills bumped `metadata.version` (against
+`CI_BASE_SHA`; no base means nothing to compare), the `tests/` unit tests, and `pins.py --check`.
+When `CI_BADGES` is set it appends the `skills` badge line. It works with no environment set and
+never runs `claude plugin validate`.
 
 `upstream-sync.yml` runs the same checks before it pushes its branch: it regenerates
 `skills/index.json`, runs `bash scripts/ci.sh` and then the shared `validate` action
@@ -139,5 +139,6 @@ from the shared workflow, and the `skills` line (the count of `skills/*/SKILL.md
 `scripts/ci.sh`. `scripts/badges.sh` now lives in `plugin-ci`.
 
 Third-party actions in the shared workflows are pinned to commit SHAs inside `plugin-ci`; here
-the callers reference `rjstone/plugin-ci/...@main`. Pass event values to scripts through
-`env:`, never by `${{ }}` inside `run:`.
+the callers reference `rjstone/plugin-ci/...@main`. Workflows in this repo (`upstream-sync.yml`)
+pin third-party actions to commit SHAs with the version in a comment and set least-privilege
+`permissions:`. Pass event values to scripts through `env:`, never by `${{ }}` inside `run:`.

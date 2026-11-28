@@ -3,12 +3,12 @@
 #   deps:   deps-sync branch: newer releases of tools that skills pin (scripts/pins.py,
 #           skill-pins.json)
 #
-# Each run rebuilds a category's branch from main plus everything pending in that category,
-# runs the same checks as check.yml (scripts/ci.sh and the shared validate action), then
-# force-pushes the branch and opens the PR or refreshes its description. A later update therefore lands in the same open PR. Once one
-# category's PR is merged, the other's next run rebuilds on top of it. If someone pushed their
-# own commits to a sync branch, the run leaves it alone and warns. If nothing is pending any
-# more in a category (e.g. upstream reverted), its open PR is closed.
+# Each run rebuilds a category's branch from main plus everything pending in that category, runs
+# the same checks as check.yml (scripts/ci.sh and the shared validate action), then force-pushes
+# the branch and opens the PR or refreshes its description. A later update therefore lands in the
+# same open PR. Once one category's PR is merged, the other's next run rebuilds on top of it. If
+# someone pushed their own commits to a sync branch, the run leaves it alone and warns. If nothing
+# is pending any more in a category (e.g. upstream reverted), its open PR is closed.
 #
 # Token: GITHUB_TOKEN by default. Repo setting needed for that: Settings > Actions > General >
 # "Allow GitHub Actions to create and approve pull requests". PRs pushed with GITHUB_TOKEN don't
