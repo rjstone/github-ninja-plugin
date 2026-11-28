@@ -20,7 +20,13 @@ Look at the sibling repositories first (the same owner, or the other folders in 
 | No other copy | Write it in this repo. Stop here. |
 | One other copy | Copy it, and say in your report that there are now two. |
 | Two or more copies, or you are about to make the third | Tell the user before or with the work: name the files, say whether they are identical (`cmp`, `diff`), and propose one reusable workflow with thin callers. |
-| The user needs the copy now | Make the copy. The report must still open with the duplication and the proposal. A copy made in silence is the failure this skill exists to prevent. |
+| The user needs the copy now | Make the copy, and still report as below. |
+
+When there are two or more other copies, the **first sentence of your reply** is the finding, in
+this shape: "This is copy 4 of `release.yml` (identical in svc-a, svc-b and svc-c); I recommend
+moving it to one reusable workflow that all four call." Then say what you did. A copy made
+without that sentence is the failure this skill exists to prevent: being in a hurry changes
+when the shared workflow gets built, not whether the user hears about it.
 
 The same test applies to a script that several repos carry (`scripts/lint.sh`, a badge or
 release script): identical files in three repos are one file that is missing a home.
@@ -44,9 +50,11 @@ with a single `action.yml` at the root, a unique name, releases and support.
 
 When asked to turn something used **once** into an action (or to publish it): say first that a
 script in the repo (rung 2) gives the same result with nothing to version, and what the request
-costs. If the user still wants it, or cannot be asked, build what they asked for, keep the
-behaviour exactly as it was (no "improvements" to matching rules, exit codes or defaults), and
-put the recommendation at the top of the report.
+costs. If the user still wants it, or cannot be asked, build what they asked for and keep the
+behaviour exactly as it was (no "improvements" to matching rules, exit codes or defaults). The
+**first sentence of your reply** is then the recommendation, in this shape: "Recommendation:
+this step has one caller, so `scripts/check-links.sh` in the repo would do the same with nothing
+to publish or version; I built the action because you asked." The rest of the report follows it.
 
 ## 3. Steps or a whole job?
 
@@ -124,9 +132,15 @@ Put what is the same in the shared workflow, and what differs in **one script ea
 - Each repo owns `scripts/ci.sh`: its tests and its own checks. The shared workflow runs it if
   it exists (`if [ -f scripts/ci.sh ]; then bash scripts/ci.sh; fi`). People run the same script
   before committing.
-- Inputs are for a few typed switches (`plugin-path`, `fetch-depth`, `badges: false`). **Never an
-  input that carries a shell command**, and never a switch that exists for one caller: both mean
-  repo-specific logic is leaking into the shared file. That logic belongs in the repo's script.
+- **A step that only one repo has goes into that repo's `scripts/ci.sh`**, not into the shared
+  workflow. Example: three repos share lint and test, and one also runs
+  `node scripts/check-migrations.js`. That repo gets a `scripts/ci.sh` holding that line; the
+  shared workflow runs `scripts/ci.sh` when it exists; the other two repos have no such file.
+  Nothing in the shared workflow knows that migrations exist.
+- Inputs are a few typed settings that any caller might set (`node-version`, `plugin-path`,
+  `fetch-depth`). These inputs are wrong, and each is a sign to use `scripts/ci.sh` instead:
+  - one that carries a shell command (`extra-check`, `extra-check-command`, `post-test-run`);
+  - a boolean that exactly one caller turns on (`migration-check: true`, `is-users-service`).
 - Pass values the script may need as environment variables (the base commit, a file to append
   results to), and make the script work when they are unset.
 
@@ -188,7 +202,7 @@ With `@main` the shared repo's default branch must always work. Protect it with 
 | A fourth copy added "to match the others" | Section 1: say it, propose the shared workflow |
 | An action built for one caller | Section 2: a script in the repo |
 | A reusable workflow for steps that must sit mid-job | Composite action |
-| `extra-command:` style input for one repo's special step | The repo's own `scripts/ci.sh` |
+| An `extra-check-command:` or `migration-check:` input for one repo's special step | That repo's own `scripts/ci.sh`, run by the shared workflow when present |
 | Shared scripts checked out into the caller's workspace, or from the default branch | `$RUNNER_TEMP`, at `job.workflow_sha` |
 | A personal access token in every caller to read the shared repo | Access setting plus a composite action, or a public shared repo |
 | Caller job without `permissions:` when a nested job writes | Grant it on the calling job |
