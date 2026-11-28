@@ -4,8 +4,8 @@
 #           skill-pins.json)
 #
 # Each run rebuilds a category's branch from main plus everything pending in that category,
-# runs the same checks as check.yml, then force-pushes the branch and opens the PR or
-# refreshes its description. A later update therefore lands in the same open PR. Once one
+# runs the same checks as check.yml (scripts/ci.sh and the shared validate action), then
+# force-pushes the branch and opens the PR or refreshes its description. A later update therefore lands in the same open PR. Once one
 # category's PR is merged, the other's next run rebuilds on top of it. If someone pushed their
 # own commits to a sync branch, the run leaves it alone and warns. If nothing is pending any
 # more in a category (e.g. upstream reverted), its open PR is closed.
@@ -77,14 +77,16 @@ jobs:
             deps)   python3 scripts/pins.py --update --summary "$RUNNER_TEMP/pr-body.md" --github-output "$GITHUB_OUTPUT" ;;
             *) echo "unknown kind $KIND"; exit 1 ;;
           esac
-      - name: Checks (as in check.yml)
+      - name: Regenerate skills/index.json
         if: steps.sync.outputs.changed == 'true'
-        run: |
-          python3 scripts/build_skills_index.py
-          python3 scripts/check_skill_versions.py HEAD
-          python3 scripts/pins.py --check
-          npx -y @anthropic-ai/claude-code@2.1.332 plugin validate .
-          npx -y @anthropic-ai/claude-code@2.1.332 plugin validate . --profile directory
+        run: python3 scripts/build_skills_index.py
+      - name: Repo checks
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          CI_BASE_SHA: HEAD
+        run: bash scripts/ci.sh
+      - uses: rjstone/plugin-ci/actions/validate@main
+        if: steps.sync.outputs.changed == 'true'
       - name: Push the branch and open or update the PR
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}

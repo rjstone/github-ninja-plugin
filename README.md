@@ -1,6 +1,7 @@
 # github-ninja
 
 [![check](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/check.svg)](https://github.com/rjstone/github-ninja-plugin/actions/workflows/check.yml)
+![tests](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/tests.svg)
 [![version](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/version.svg)](https://github.com/rjstone/github-ninja-plugin/releases)
 ![license](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/license.svg)
 ![skills](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/skills.svg)
