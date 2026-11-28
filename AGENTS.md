@@ -112,21 +112,33 @@ Tags must be `vX.Y.Z` (the marketplace ignores other forms, including `claude pl
 
 ## CI
 
-`.github/workflows/check.yml` runs on every push and pull request: plugin and marketplace
-validation (`claude plugin validate`, both profiles), `skills/index.json` freshness, and the
-skill version-bump check. `upstream-sync.yml` runs the same checks before it pushes its branch
+`.github/workflows/check.yml` is a thin caller of the reusable `check` workflow in
+`rjstone/plugin-ci` (called at `@main`; its README documents the inputs and the `scripts/ci.sh`
+contract). On every push and pull request it runs `bash scripts/ci.sh`, then
+`claude plugin validate` in both profiles, and counts the tests from the log. The caller passes
+`fetch-depth: 0` because the skill version check needs history. `release.yml` and
+`notify-marketplace.yml` are thin callers too.
+
+`scripts/ci.sh` holds this repo's own checks, in this order: the icon copy matches,
+`skills/index.json` is up to date, changed skills bumped `metadata.version` (against
+`CI_BASE_SHA`; no base means nothing to compare), the `tests/` unit tests, and `pins.py --check`.
+When `CI_BADGES` is set it appends the `skills` badge line. It works with no environment set and
+never runs `claude plugin validate`.
+
+`upstream-sync.yml` runs the same checks before it pushes its branch: it regenerates
+`skills/index.json`, runs `bash scripts/ci.sh` and then the shared `validate` action
 (PRs pushed with `GITHUB_TOKEN` don't start `check.yml`; an optional GitHub App token does:
 variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`). With `GITHUB_TOKEN`, the repo
 setting "Allow GitHub Actions to create and approve pull requests" must be on.
 
 README badges are SVG files on the orphan branch `badges`
 (`https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/<name>.svg`); no badge
-service is used (the user, 2026-11-28). On pushes to `main`, `check.yml`'s `badges` job (after
-`check`, even when it fails, never on pull requests, the only job with `contents: write`)
-renders `check`, `version`, `license` and `skills` (the count of `skills/*/SKILL.md`) with
-`bash scripts/badges.sh SPEC OUTDIR` (pinned npm `badge-maker`, offline) and force-pushes them
-as the branch's only commit.
+service is used (the user, 2026-11-28). On pushes to `main`, `plugin-ci` renders them offline and
+force-pushes them as the branch's only commit: `check`, `tests`, `version` and `license` come
+from the shared workflow, and the `skills` line (the count of `skills/*/SKILL.md`) comes from
+`scripts/ci.sh`. `scripts/badges.sh` now lives in `plugin-ci`.
 
-Actions are pinned to commit SHAs (version in a comment) with
-`permissions: contents: read`; pass event values to scripts through `env:`, never by `${{ }}`
-inside `run:`.
+Third-party actions in the shared workflows are pinned to commit SHAs inside `plugin-ci`; here
+the callers reference `rjstone/plugin-ci/...@main`. Workflows in this repo (`upstream-sync.yml`)
+pin third-party actions to commit SHAs with the version in a comment and set least-privilege
+`permissions:`. Pass event values to scripts through `env:`, never by `${{ }}` inside `run:`.
