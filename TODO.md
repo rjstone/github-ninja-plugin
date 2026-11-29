@@ -68,6 +68,44 @@ reference if they keep showing up:
   `{owner}/{repo}` placeholders); `gh api graphql` exits non-zero when the response has
   `errors`. These belong in the copied `gh` skill (cli/cli upstream).
 
+## Security-audit findings to report upstream (2026-11-28)
+
+skills.sh shows third-party audits per skill (`https://www.skills.sh/rjstone/github-ninja-plugin/<skill>/security/snyk`).
+Snyk rates four copied skills HIGH or CRITICAL for wording that is upstream's. Don't edit the
+copies (the next upstream sync overwrites local edits): send a PR or issue upstream, and the
+daily sync brings the fix here. Each finding was read against the source; Snyk scored all of
+them low or medium risk (0.10 to 0.30) inside the HIGH or CRITICAL category.
+
+- [ ] `codeql` (github/awesome-copilot), E004: `references/troubleshooting.md` says "For
+  Dependabot PRs, use `pull_request_target` instead of `pull_request`". That gives a run with
+  write permissions and secrets to code from the PR. Report: recommend
+  `on: pull_request` plus Dependabot secrets, or say that the workflow must not check out or run
+  the PR's code under `pull_request_target`.
+- [ ] `codeql` (github/awesome-copilot), W007: `references/cli-commands.md` and
+  `references/troubleshooting.md` offer `--github-auth-stdin` ("pipe the token"). Report: say to
+  pipe it from a secret store or environment variable, never to type or echo the token value in
+  a command an agent writes.
+- [ ] `dependabot` (github/awesome-copilot), E004: the paragraph on `[dependabot skip]` in
+  `SKILL.md` ("Rebase Strategy"). The marker lets Dependabot force-push over, and so discard,
+  the commit that carries it. First check whether that paragraph is upstream's or ours (NOTICE
+  lists no local edit for this skill). Report or fix: lead with the warning that the commit is
+  lost, before saying what the marker does.
+- [ ] `gh` (cli/cli), W007: `SKILL.md`, "Authentication", says to run `gh auth token` whenever
+  a token is needed. Run bare, it prints the token into an agent's context. Report: show it only
+  inside a command substitution or an environment assignment
+  (`GH_TOKEN="$(gh auth token)" some-command`), and say never to run it by itself.
+- [ ] `secret-scanning` (github/awesome-copilot), W007:
+  `references/alerts-and-remediation.md` notes that the alert-details REST endpoint returns the
+  secret value "(if permitted)". Report: tell agents to pass `hide_secret=true` (check the
+  parameter name in the REST docs first), or to select
+  only the fields they need with `--jq`, so the value never reaches their context.
+
+Looked at and left alone: `github-apps` (ours; Snyk's own text says keys and tokens stay out
+of context), `gh-attach` (Socket and Snyk: it installs a third-party `gh` extension that gets
+GitHub credentials, which is what the skill is; the version is pinned in `skill-pins.json`),
+`diagnose-ci-gate` (a rating with no finding text), and the MEDIUM findings W011, W012 and W013
+on most skills (reading API responses, a runtime URL, changing a service: what the skills do).
+
 ## To decide
 
 - [ ] `workflows-actions-reuse`: split for progressive disclosure, by deciding versus building,
