@@ -5,6 +5,7 @@
 [![version](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/version.svg)](https://github.com/rjstone/github-ninja-plugin/releases)
 ![license](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/license.svg)
 ![skills](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/skills.svg)
+[![skills.sh](https://skills.sh/b/rjstone/github-ninja-plugin)](https://skills.sh/rjstone/github-ninja-plugin)
 
 GitHub know-how for coding agents, packaged once and installable in several agent harnesses.
 Today it is a bundle of [Agent Skills](https://agentskills.io); commands and other components

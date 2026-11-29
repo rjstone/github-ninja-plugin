@@ -144,6 +144,8 @@ service is used (the user, 2026-11-28). On pushes to `main`, `plugin-ci` renders
 force-pushes them as the branch's only commit: `check`, `tests`, `version` and `license` come
 from the shared workflow, and the `skills` line (the count of `skills/*/SKILL.md`) comes from
 `scripts/ci.sh`. `scripts/badges.sh` now lives in `plugin-ci`.
+The one exception is the skills.sh badge in the README (the user, 2026-11-28): skills.sh serves
+it, and it shows the repo's install count there.
 
 Third-party actions in the shared workflows are pinned to commit SHAs inside `plugin-ci`; here
 the callers reference `rjstone/plugin-ci/...@main`. Workflows in this repo (`upstream-sync.yml`)
