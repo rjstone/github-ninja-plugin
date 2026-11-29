@@ -18,6 +18,9 @@ only skills; commands, agents or hooks may follow.
   - Claude Code: `.claude-plugin/plugin.json` (the plugin) and `.claude-plugin/marketplace.json`
     (a one-plugin local marketplace, source `./`). Skills are found in `skills/` by default.
   - skills.sh (`npx skills add rjstone/github-ninja-plugin`): no manifest; it finds `skills/`.
+    `skills.sh.json` (hand-written) only groups the skills on the repo's skills.sh page. Add a
+    new skill to a group there; skills.sh re-reads the file when someone installs from the repo
+    with the `skills` CLI, telemetry on.
   - opencode HTTP catalog: `skills/index.json`, **generated** by
     `python3 scripts/build_skills_index.py` (never hand-edit; `--check` reports it stale).
   - Code that only one harness can run (an opencode plugin package, a Codex manifest if Codex

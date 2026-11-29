@@ -1,0 +1,61 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "GitHub Actions",
+      "description": "Writing, sharing, securing and fixing workflows.",
+      "skills": [
+        "workflows-actions-reuse",
+        "github-actions-hardening",
+        "github-actions-efficiency",
+        "github-actions-runtime-upgrade-conventions",
+        "diagnose-ci-gate",
+        "npm-trusted-publishing",
+        "github-apps"
+      ]
+    },
+    {
+      "title": "Pull requests and Git",
+      "description": "From a branch to a merged pull request.",
+      "skills": [
+        "pull-request-authoring",
+        "pull-request-code-review",
+        "pull-request-review-feedback",
+        "git-commit",
+        "conventional-branch",
+        "rebase-current-branch"
+      ]
+    },
+    {
+      "title": "Security",
+      "description": "Scanning, alerts, advisories and repository hardening.",
+      "skills": [
+        "repo-security-posture",
+        "codeql",
+        "secret-scanning",
+        "dependabot",
+        "security-advisories"
+      ]
+    },
+    {
+      "title": "CLI and tools",
+      "description": "The gh CLI, the GitHub MCP server and issues.",
+      "skills": [
+        "gh",
+        "gh-attach",
+        "github-mcp-config",
+        "github-issues"
+      ]
+    },
+    {
+      "title": "Repositories and hosting",
+      "description": "Pages, README badges and Codespaces.",
+      "skills": [
+        "github-pages",
+        "repo-badges",
+        "github-codespaces-efficiency"
+      ]
+    }
+  ]
+}
