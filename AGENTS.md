@@ -91,6 +91,10 @@ private repositories or machines.
   plugin bump.
 - **`CHANGELOG.md` is generated**: never edit it by hand
   (`npx git-cliff@2.14.2 -o CHANGELOG.md`).
+  `cliff.toml` skips merge commits. A pull request that was squash-merged under GitHub's default
+  "Merge pull request #N" title is then skipped too: give it its real conventional title with a
+  `commit_preprocessors` line in `cliff.toml` (see the one for #10), or squash with a
+  conventional title in the first place.
 - Commit straight to `main` unless a change is large enough to want review on a branch.
 
 Releasing `vX.Y.Z`:

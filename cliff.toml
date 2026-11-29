@@ -35,9 +35,15 @@ conventional_commits = true
 filter_unconventional = false
 split_commits = false
 protect_breaking_commits = true
+# A squash merge that kept GitHub's "Merge pull request" title has no conventional type. Give
+# such a commit its real title here, above the rule that skips merge commits.
+commit_preprocessors = [
+  { pattern = "^Merge pull request #10 from rjstone/feature/workflows-actions-reuse", replace = "feat(skills): add workflows-actions-reuse (#10)" },
+]
 commit_parsers = [
   { message = "^Initial commit", skip = true },
   { message = "^chore\\(release\\)", skip = true },
+  { message = "^Merge (pull request|branch)", skip = true },
   { message = "^feat", group = "<!-- 0 -->Features" },
   { message = "^fix", group = "<!-- 1 -->Fixes" },
   { message = "^perf", group = "<!-- 2 -->Performance" },
