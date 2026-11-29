@@ -27,10 +27,6 @@ Smaller or niche: none open.
 
 ## Out of scope (the user, 2026-11-28)
 
-- **Writing actions and reusable workflows** (`workflow_call`, composite, JavaScript and Docker
-  actions, Marketplace publishing): a large topic of its own. awesome-copilot has only an
-  instructions file (`github-actions-ci-cd-best-practices`) and an agent
-  (`github-actions-expert`) for *using* Actions.
 - **Discussions, wikis, gists**: simple features agents rarely use directly.
 - **Organization and enterprise administration** (teams, roles, SSO, audit log): risky for
   agents to act on.
@@ -56,12 +52,38 @@ reference if they keep showing up:
 - The dependency-review check only blocks merges when it is a required status check.
 - A GitHub App in a ruleset's bypass list must push with its installation token, not
   `GITHUB_TOKEN` (already covered by `github-apps`).
+- `workflows-actions-reuse` is not opened for a plain copy. Asked to "give this repo the same
+  release workflow the others have" (three identical copies already present), Haiku copied the
+  file without opening the skill in 10 of 10 runs, across three descriptions, hurried or not.
+  Told to read the skill first, it passed 2 of 2 (it names the duplication and proposes one
+  reusable workflow). So the gap is discovery, not content: a small model treats a one-file copy
+  as too simple to check skills for. Tasks that name an action or a reusable workflow opened it
+  4 of 4, and "move the shared CI into one place" 2 of 3 once the description said so (1 of 4
+  before); every run that opened it passed. None of the three descriptions tried closed the copy case;
+  see "To decide".
+  Small models are used in these tests because they show a skill's weak points better than
+  models that can fill gaps from what they already know; passing perfectly on Haiku is not the
+  goal (the user, 2026-11-28).
 - `gh api`: `--slurp` can't be combined with `--jq`; there is no `-R` flag (use the path or
   `{owner}/{repo}` placeholders); `gh api graphql` exits non-zero when the response has
   `errors`. These belong in the copied `gh` skill (cli/cli upstream).
 
 ## To decide
 
+- [ ] `workflows-actions-reuse`: split for progressive disclosure, by deciding versus building,
+  not by actions versus workflows (the actions-only material is about 25 lines). `SKILL.md`
+  keeps sections 1-3 (before you copy, before you write an action, steps or a whole job) and a
+  conditional pointer; a `BUILD-shared-ci.md` beside it takes sections 4-9, as `docshelf-build`
+  does with its `BUILD-<type>.md` files. The copy and "should this be an action" cases would
+  then load about a third of the text. Re-test the "move the shared CI into one place" scenario
+  after the split, to see that a small model follows the pointer. A minor version bump.
+- [ ] `workflows-actions-reuse`: try different trigger wording in the description (the user has
+  ideas, 2026-11-28). Three wordings were tried so far; see "Known small-model gaps".
+- [ ] A hook for the copy case that `workflows-actions-reuse` can't reach by description (see
+  "Known small-model gaps"): for example a Claude Code `PreToolUse` hook on writes under
+  `.github/workflows/` that adds one line, "another repo here has this workflow: read
+  workflows-actions-reuse". It would be this plugin's first hook, and other harnesses would need
+  their own form. The cheaper alternative is one line in a multi-repo workspace's `AGENTS.md`.
 - [ ] Bundle more skills from `github/github-mcp-server` that need the GitHub MCP tools
   (`repository-health-review`, `security-alert-triage`, `release-preparation`)? Its three
   pull-request skills are bundled since 2026-11-28 (the user); no `gh`-based PR skill of
