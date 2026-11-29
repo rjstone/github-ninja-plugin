@@ -59,8 +59,8 @@ reference if they keep showing up:
   reusable workflow). So the gap is discovery, not content: a small model treats a one-file copy
   as too simple to check skills for. Tasks that name an action or a reusable workflow opened it
   4 of 4, and "move the shared CI into one place" 2 of 3 once the description said so (1 of 4
-  before); every run that opened it passed. A description can't close the copy case; see "To
-  decide".
+  before); every run that opened it passed. None of the three descriptions tried closed the copy case;
+  see "To decide".
   Small models are used in these tests because they show a skill's weak points better than
   models that can fill gaps from what they already know; passing perfectly on Haiku is not the
   goal (the user, 2026-11-28).
