@@ -1,11 +1,11 @@
 # github-ninja
 
+[![version](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/version.svg)](https://github.com/rjstone/github-ninja-plugin/releases)
+[![skills](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/skills.svg)](https://github.com/rjstone/github-ninja-plugin/tree/main/skills)
+[![skills.sh](https://skills.sh/b/rjstone/github-ninja-plugin)](https://skills.sh/rjstone/github-ninja-plugin)
 [![check](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/check.svg)](https://github.com/rjstone/github-ninja-plugin/actions/workflows/check.yml)
 ![tests](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/tests.svg)
-[![version](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/version.svg)](https://github.com/rjstone/github-ninja-plugin/releases)
 ![license](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/license.svg)
-![skills](https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/skills.svg)
-[![skills.sh](https://skills.sh/b/rjstone/github-ninja-plugin)](https://skills.sh/rjstone/github-ninja-plugin)
 
 GitHub know-how for coding agents, packaged once and installable in several agent harnesses.
 Today it is a bundle of [Agent Skills](https://agentskills.io); commands and other components
