@@ -100,19 +100,25 @@ private repositories or machines.
   conventional title in the first place.
 - Commit straight to `main` unless a change is large enough to want review on a branch.
 
-Releasing `vX.Y.Z`:
+Releasing `vX.Y.Z`, either way:
 
-1. Set `version` in `.claude-plugin/plugin.json` to `X.Y.Z`.
-2. `npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md`, then commit both as
-   `chore(release): vX.Y.Z` and push `main`.
-3. Tag that commit `vX.Y.Z` and push the tag. Cloud agent sessions can't push tags: ask the
-   maintainer. `.github/workflows/release.yml` then publishes a GitHub Release with git-cliff's
-   notes.
-4. `.github/workflows/notify-marketplace.yml` starts `rjstone/plugin-marketplace`'s update
-   workflow, which points the `github-ninja@rjstone` entry at the new tag (otherwise its daily
-   run does). It needs, in this repo's Actions settings, the variable
-   `MARKETPLACE_APP_CLIENT_ID` and the secret `MARKETPLACE_APP_PRIVATE_KEY`. For a tag pushed
-   before those were set, run the workflow by hand from the Actions tab.
+- **From a clone** (people and agents; no tag to push):
+  1. `bash scripts/release.sh X.Y.Z`: sets `version` in `.claude-plugin/plugin.json` and
+     regenerates `CHANGELOG.md`.
+  2. Commit both as `chore(release): vX.Y.Z` and push `main`, with that commit as the newest one
+     of the push.
+- **From GitHub**: Actions > release > Run workflow, with `bump` (patch, minor or major) or an
+  exact `version`. The workflow runs `scripts/release.sh` and pushes the release commit itself.
+
+`.github/workflows/release.yml` then does the rest: it checks the release commit (the version in
+its message equals the manifest's and is above the newest tag; `CHANGELOG.md` has a section for
+it), tags it `vX.Y.Z`, publishes a GitHub Release with git-cliff's notes and starts
+`rjstone/plugin-marketplace`'s update workflow, which points the `github-ninja@rjstone` entry at the
+new tag (otherwise its daily run does). The marketplace step needs the variable
+`MARKETPLACE_APP_CLIENT_ID` and the secret `MARKETPLACE_APP_PRIVATE_KEY` in this repo's Actions
+settings. A pushed commit that isn't a release commit shows the workflow as skipped. A `vX.Y.Z`
+tag pushed by hand is still published. `notify-marketplace.yml` reports a tag to the marketplace
+again, by hand. `rjstone/plugin-ci`'s README has the details.
 
 Tags must be `vX.Y.Z` (the marketplace ignores other forms, including `claude plugin tag`'s
 `name--vX.Y.Z`).
