@@ -61,12 +61,24 @@ reference if they keep showing up:
   4 of 4, and "move the shared CI into one place" 2 of 3 once the description said so (1 of 4
   before); every run that opened it passed. A description can't close the copy case; see "To
   decide".
+  Small models are used in these tests because they show a skill's weak points better than
+  models that can fill gaps from what they already know; passing perfectly on Haiku is not the
+  goal (the user, 2026-11-28).
 - `gh api`: `--slurp` can't be combined with `--jq`; there is no `-R` flag (use the path or
   `{owner}/{repo}` placeholders); `gh api graphql` exits non-zero when the response has
   `errors`. These belong in the copied `gh` skill (cli/cli upstream).
 
 ## To decide
 
+- [ ] `workflows-actions-reuse`: split for progressive disclosure, by deciding versus building,
+  not by actions versus workflows (the actions-only material is about 25 lines). `SKILL.md`
+  keeps sections 1-3 (before you copy, before you write an action, steps or a whole job) and a
+  conditional pointer; a `BUILD-shared-ci.md` beside it takes sections 4-9, as `docshelf-build`
+  does with its `BUILD-<type>.md` files. The copy and "should this be an action" cases would
+  then load about a third of the text. Re-test the "move the shared CI into one place" scenario
+  after the split, to see that a small model follows the pointer. A minor version bump.
+- [ ] `workflows-actions-reuse`: try different trigger wording in the description (the user has
+  ideas, 2026-11-28). Three wordings were tried so far; see "Known small-model gaps".
 - [ ] A hook for the copy case that `workflows-actions-reuse` can't reach by description (see
   "Known small-model gaps"): for example a Claude Code `PreToolUse` hook on writes under
   `.github/workflows/` that adds one line, "another repo here has this workflow: read
