@@ -17,6 +17,7 @@ wikis, which only autolink bare URLs (`https://...`, `www....`): there, write ex
 | `https://github.com/o/r/labels/name` | label chip (same repo only; not if the name has a `.`) |
 | `` `#0969DA` ``, `` `rgb(9,105,218)` ``, `` `hsl(212,92%,45%)` `` | color swatch (issues, PRs, discussions only; no spaces inside the backticks) |
 
+Only these forms link: prefixed forms such as `pr#3` or `issue#1` stay plain text.
 Custom autolinks (JIRA keys and so on) work only if a repo admin configured them.
 
 **Create the target first.** A reference links only if the issue or PR (in that repo, for
@@ -36,7 +37,8 @@ later does not link the earlier text, so open the issue before writing `#N` or `
 
 - In a PR body (or a commit on the default branch): `close`, `closes`, `closed`, `fix`,
   `fixes`, `fixed`, `resolve`, `resolves`, `resolved` + `#N` or `owner/repo#N` closes the issue
-  on merge. One keyword covers a comma-separated list on the same line: `Closes #1, #2`.
+  on merge. One keyword covers a comma-separated list on the same line: `Closes #1, #2` (spaces
+  around the comma are fine).
   Anything else ends the list: `Closes #1 and #2` closes only #1, a doubled comma drops the
   next issue, and a keyword after the references (`#1, #2 closes them`) closes none.
 - `Duplicate of #N` as a comment marks a duplicate.
