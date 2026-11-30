@@ -2,7 +2,7 @@
 name: github-markdown
 description: 'Use only when a GitHub-specific Markdown question comes up, usually while editing a repo''s root README.md, an issue or PR template, or an issue, PR or comment body: alerts, footnotes, task lists, heading anchors, #123 and SHA autolinks, @mentions, closing keywords, <details>, <picture> for dark mode, raw HTML that GitHub strips, Mermaid, math. Not needed for plain Markdown.'
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # GitHub Markdown
