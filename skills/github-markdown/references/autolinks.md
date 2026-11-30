@@ -19,6 +19,10 @@ wikis, which only autolink bare URLs (`https://...`, `www....`): there, write ex
 
 Custom autolinks (JIRA keys and so on) work only if a repo admin configured them.
 
+**Create the target first.** A reference links only if the issue or PR (in that repo, for
+`owner/repo#N`) already exists when the comment is posted or the commit is pushed. Creating it
+later does not link the earlier text, so open the issue before writing `#N` or `Closes #N`.
+
 ## Behavior to expect
 
 - A reference that is the whole text of a list item unfurls to the title and state.
