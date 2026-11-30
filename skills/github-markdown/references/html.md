@@ -4,17 +4,26 @@
 
 github.com sanitizes rendered Markdown much harder than the GFM spec's tag filter (which only
 escapes `<title> <textarea> <style> <xmp> <iframe> <noembed> <noframes> <script> <plaintext>`).
-On github.com, also gone from the output:
+github.com then runs an allow-list sanitizer (its public basis is `html-pipeline`'s
+`SanitizationFilter`; production may differ slightly, so preview anything unusual):
 
-- `<script>`, `<style>`, `<iframe>`, forms and inputs, event handlers (`onclick` ...).
-- `style` and `class` attributes: no colors, fonts or custom layout.
-- HTML comments `<!-- -->` and processing instructions `<?...?>`: hidden, so they work as
+- **Tags not on the list are removed but their text is kept**: `<center>`, `<font>`, `<u>`,
+  `<button>`, forms and `<input>`, `<svg>`, `<style>` ... `<script>` is removed with its content.
+- **Attributes not on the list are removed**: `style`, `class`, event handlers (`onclick` ...).
+  So no colors, fonts or CSS layout. Don't rely on `id` for link targets; use `<a name>`.
+- **Unsafe URLs are removed**: `href` keeps `http`, `https`, `mailto` and relative links (no
+  `javascript:`); `img src` keeps only `http`, `https` and relative (no `data:` images).
+- `<li>` outside a list and table cells outside a `<table>` lose their tag.
+- HTML comments `<!-- -->` and processing instructions `<?...?>` are hidden, so they work as
   invisible notes or markers.
 
-What survives: structural tags such as `<div>`, `<p>`, `<a>`, `<img>`, `<table>`, `<details>`,
-`<summary>`, `<picture>`, `<source>`, `<kbd>`, `<sub>`, `<sup>`, `<ins>`, `<br>`, plus `align`,
-`width`, `height`, `alt`, `href`, `src`, `name` and similar plain attributes. Test anything else
-in a preview before relying on it.
+Tags kept: `h1`-`h6 p div span br hr a img picture source b i strong em s strike del ins sub sup
+mark small abbr kbd code pre samp var tt q blockquote cite dfn time ruby rt rp ul ol li dl dt dd
+table caption thead tbody tfoot tr th td details summary figure figcaption bdo wbr`.
+
+Plain attributes kept on any of them include `align`, `width`, `height`, `alt`, `title`,
+`name`, `lang`, `dir`, `colspan`, `rowspan`, `open`, `media`, `aria-label`; plus `href` on `a`,
+`src` on `img`, `srcset` on `source`.
 
 ## Markdown inside HTML
 
