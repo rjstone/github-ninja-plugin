@@ -4,6 +4,7 @@
 
 Issue, PR, discussion and commit-message text. **Not** in repo files (README.md included) or
 wikis, which only autolink bare URLs (`https://...`, `www....`): there, write explicit links.
+Everywhere, write URLs as `[label](url)` or `<url>`, not bare (see the Links row in SKILL.md).
 
 ## Forms
 

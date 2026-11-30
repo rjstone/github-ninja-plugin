@@ -2,7 +2,7 @@
 name: github-markdown
 description: 'Use only when a GitHub-specific Markdown question comes up, usually while editing a repo''s root README.md, an issue or PR template, or an issue, PR or comment body: alerts, footnotes, task lists, heading anchors, #123 and SHA autolinks, @mentions, closing keywords, <details>, <picture> for dark mode, raw HTML that GitHub strips, Mermaid, math. Not needed for plain Markdown.'
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # GitHub Markdown
@@ -31,7 +31,8 @@ GitHub features and ask the user in one line whether that is OK.
 | Alerts | `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` on the first quote line. One or two per page, not nested. |
 | Footnotes | `text[^1]` and `[^1]: note` anywhere; rendered at the bottom. Not in wikis. |
 | Heading anchors | Lowercase; **every word kept**; each space becomes `-`; other punctuation dropped (so ` & ` leaves `--`); formatting markers removed; non-ASCII letters kept; repeats get `-1`, `-2`. `## Use a _CLI_ & the API, v2!` is `#use-a-cli--the-api-v2`. |
-| Line breaks | In `.md` files a single newline is not a break (end the line with `\` or two spaces). In issues, PRs and comments it is. |
+| Line breaks | In `.md` files a single newline is not a break: end the line with `\` (visible). Avoid two trailing spaces, which work but are invisible in most editors. In issues, PRs and comments a newline is a break. |
+| Links | Write `[label](url)`. Use `<https://...>` only when the label should be the URL itself. Never leave a bare URL, even where GitHub would autolink it. |
 | Underline, sub, sup | `<ins>`, `<sub>`, `<sup>` |
 | Relative links | Resolve against the current branch; `/` starts at the repo root. Prefer them for repo files and images. |
 | Task lists (all renderers) | `- [ ]`, `- [x]`; escape a leading paren: `- [ ] \(Optional)`. |
