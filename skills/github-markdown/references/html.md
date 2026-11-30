@@ -14,7 +14,7 @@ github.com then runs an allow-list sanitizer (its public basis is `html-pipeline
 - **Tags not on the list are removed but their text is kept**: `<center>`, `<font>`, `<u>`,
   `<button>`, forms and `<input>`, `<svg>`, `<style>` ... `<script>` is removed with its content.
 - **Attributes not on the list are removed**: `style`, `class`, event handlers (`onclick` ...).
-  So no colors, fonts or CSS layout. Don't rely on `id` for link targets; use `<a name>`.
+  So no colors, fonts or CSS layout.
 - **Unsafe URLs are removed**: `href` keeps `http`, `https`, `mailto` and relative links (no
   `javascript:`); `img src` keeps only `http`, `https` and relative (no `data:` images).
 - `<li>` outside a list and table cells outside a `<table>` lose their tag.
@@ -88,5 +88,7 @@ Text here wraps to the left of the logo.
 
 ## Custom anchors
 
-`<a name="my-anchor"></a>` makes a link target `#my-anchor`. It is not listed in the file's
-outline and does not affect heading anchor numbering.
+`<a name="my-anchor"></a>` or `id="my-anchor"` on an allowed tag makes a link target
+`#my-anchor` (GitHub stores it as `user-content-my-anchor`, and `#my-anchor` still jumps there).
+`<a name>` is the documented form. Neither is listed in the file's outline or affects heading
+anchor numbering.
