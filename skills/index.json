@@ -135,6 +135,16 @@
       ]
     },
     {
+      "name": "github-markdown",
+      "version": "0.1.0",
+      "files": [
+        "SKILL.md",
+        "references/autolinks.md",
+        "references/diagrams-math.md",
+        "references/html.md"
+      ]
+    },
+    {
       "name": "github-mcp-config",
       "version": "0.1.3",
       "files": [

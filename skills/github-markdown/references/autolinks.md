@@ -1,0 +1,36 @@
+# Autolinks, references and mentions on GitHub
+
+## Where they work
+
+Issue, PR, discussion and commit-message text. **Not** in repo files (README.md included) or
+wikis, which only autolink bare URLs (`https://...`, `www....`): there, write explicit links.
+
+## Forms
+
+| Write | Links to |
+|---|---|
+| `#26`, `GH-26` | issue or PR 26 in this repo |
+| `owner/repo#26` | issue or PR in another repo |
+| full 40-char SHA, or a 7+ char prefix | commit in this repo |
+| `user@sha`, `owner/repo@sha` | commit in a fork or another repo |
+| issue, PR or commit URL | shortened to the forms above |
+| `https://github.com/o/r/labels/name` | label chip (same repo only; not if the name has a `.`) |
+| `` `#0969DA` ``, `` `rgb(9,105,218)` ``, `` `hsl(212,92%,45%)` `` | color swatch (issues, PRs, discussions only; no spaces inside the backticks) |
+
+Custom autolinks (JIRA keys and so on) work only if a repo admin configured them.
+
+## Behavior to expect
+
+- A reference that is the whole text of a list item unfurls to the title and state.
+- Linking an issue or PR creates a backlink on the target. Use
+  `https://redirect.github.com/...` instead of `https://github.com/...` to avoid it (not on
+  `ghe.com` data-residency hosts).
+- `@user` and `@org/team` notify them (only if they can read the repo); editing a mention into
+  a comment also notifies. Backtick any `@` text that is not a person to notify.
+
+## Keywords
+
+- In a PR body (or a commit on the default branch): `close`, `closes`, `closed`, `fix`,
+  `fixes`, `fixed`, `resolve`, `resolves`, `resolved` + `#N` or `owner/repo#N` closes the issue
+  on merge. Repeat the keyword for each issue: `Closes #1, closes #2`.
+- `Duplicate of #N` as a comment marks a duplicate.

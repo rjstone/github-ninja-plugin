@@ -50,10 +50,11 @@
     },
     {
       "title": "Repositories and hosting",
-      "description": "Pages, README badges and Codespaces.",
+      "description": "Pages, README writing and badges, and Codespaces.",
       "skills": [
         "github-pages",
         "repo-badges",
+        "github-markdown",
         "github-codespaces-efficiency"
       ]
     }
