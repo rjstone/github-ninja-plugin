@@ -2,6 +2,10 @@
 
 ## What github.com removes
 
+**No JavaScript of any kind runs**: no `<script>`, event handlers, `javascript:` URLs,
+`<iframe>`, `<object>`, `<embed>` or inline `<svg>`. For anything interactive, link to a
+GitHub Pages site.
+
 github.com sanitizes rendered Markdown much harder than the GFM spec's tag filter (which only
 escapes `<title> <textarea> <style> <xmp> <iframe> <noembed> <noframes> <script> <plaintext>`).
 github.com then runs an allow-list sanitizer (its public basis is `html-pipeline`'s
@@ -66,6 +70,21 @@ The `<img>` is the fallback for light mode and for other renderers.
 
 - Center with `<p align="center">` or `<div align="center">` (CSS is stripped).
 - Size images with `<img width="...">`; Markdown `![]()` cannot set a size.
+
+## Floating an image
+
+`align="left"` or `align="right"` on an `<img>` floats it, and the following text wraps around
+it (on other tags `align` only aligns text). `hspace="10"` adds side spacing. `<br clear="all">`
+(or `left`, `right`) stops the wrap so the next heading starts below the image. Keep floated
+images small: text beside them gets cramped on phones.
+
+```markdown
+<img src="assets/logo.png" align="right" width="120" hspace="10" alt="Project logo">
+
+Text here wraps to the left of the logo.
+
+<br clear="right">
+```
 
 ## Custom anchors
 
