@@ -2,7 +2,7 @@
 name: github-markdown
 description: 'Use only when a GitHub-specific Markdown question comes up, usually while editing a repo''s root README.md, an issue or PR template, or an issue, PR or comment body: alerts, footnotes, task lists, heading anchors, #123 and SHA autolinks, @mentions, closing keywords, <details>, <picture> for dark mode, raw HTML that GitHub strips, Mermaid, math. Not needed for plain Markdown.'
 metadata:
-  version: "0.1.7"
+  version: "0.2.0"
 ---
 
 # GitHub Markdown
@@ -54,3 +54,5 @@ GitHub features and ask the user in one line whether that is OK.
 - Mermaid, maps, STL, math, code fences: [references/diagrams-math.md](references/diagrams-math.md)
 - All autolink forms, unfurling, backlinks, label chips, color chips:
   [references/autolinks.md](references/autolinks.md)
+- Color, styled text, multi-column layout or animation without CSS (MathJax, Mermaid,
+  animated SVG): [references/fancy-tricks.md](references/fancy-tricks.md)

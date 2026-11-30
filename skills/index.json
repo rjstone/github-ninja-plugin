@@ -136,11 +136,12 @@
     },
     {
       "name": "github-markdown",
-      "version": "0.1.7",
+      "version": "0.2.0",
       "files": [
         "SKILL.md",
         "references/autolinks.md",
         "references/diagrams-math.md",
+        "references/fancy-tricks.md",
         "references/html.md"
       ]
     },
