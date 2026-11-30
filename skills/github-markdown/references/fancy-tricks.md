@@ -10,11 +10,11 @@ Each trick costs accessibility or portability; say which when you use it.
 
 | Want | Trick | Notes |
 |---|---|---|
-| Colored text | `$\color{red}{\text{warning}}$` (MathJax) | Renders as math: not searchable, odd spacing, read as math by screen readers. Also `\color{#0969DA}`. `\colorbox` may not be supported; preview it. |
+| Colored text | `$\color{red}{\text{warning}}$` (MathJax) | Renders as math: not searchable, odd spacing, read as math by screen readers. Also `\color{#0969DA}`. `\colorbox` is blocked ("macros are not allowed"), so there is no background color. |
 | Red and green lines | a ```` ```diff ```` block; lines starting with `+` or `-` | Code-block font; meant for diffs. |
 | Colored boxes and blocks | a Mermaid diagram with `style A fill:#f9f,stroke:#333` or `classDef` | A diagram, not text; fine for charts and status boards. |
 | Colored callouts | the five alerts (`> [!NOTE]` ...) | The only text color GitHub supports directly. |
-| Highlight | `<mark>text</mark>` | Yellow only. |
+| Highlight | `<mark>text</mark>` | GitHub's highlight color only: bright yellow in light mode, a dim tint in dark mode. |
 | Color swatch | `` `#ff0000` `` | Issues, PRs and discussions only. |
 | Any color, any font | an image (PNG or SVG banner, a shields.io badge) | Give it `alt` text. Use `<picture>` for separate dark and light versions. |
 
