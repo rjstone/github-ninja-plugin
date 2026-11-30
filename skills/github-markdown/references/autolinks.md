@@ -35,7 +35,7 @@ later does not link the earlier text, so open the issue before writing `#N` or `
 
 ## Keywords
 
-- In a PR body (or a commit on the default branch): `close`, `closes`, `closed`, `fix`,
+- In a PR body, a commit message in the PR, or a commit pushed to the default branch: `close`, `closes`, `closed`, `fix`,
   `fixes`, `fixed`, `resolve`, `resolves`, `resolved` + `#N` or `owner/repo#N` closes the issue
   on merge. One keyword covers a comma-separated list on the same line: `Closes #1, #2` (spaces
   around the comma are fine).

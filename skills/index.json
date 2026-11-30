@@ -136,7 +136,7 @@
     },
     {
       "name": "github-markdown",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "files": [
         "SKILL.md",
         "references/autolinks.md",
