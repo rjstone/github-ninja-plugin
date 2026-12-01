@@ -26,7 +26,8 @@ only skills; commands, agents or hooks may follow.
   - Claude Code: `.claude-plugin/plugin.json` (the plugin) and `.claude-plugin/marketplace.json`
     (a one-plugin local marketplace, source `./`), both generated. Skills are found in `skills/`
     by default.
-  - Cursor: `.cursor-plugin/plugin.json`, generated, with `"logo": "assets/icon.png"` and no
+  - Cursor: `.cursor-plugin/plugin.json`, generated, with `displayName` (as Cursor's official
+    plugin-template sets it), `"logo": "assets/icon.png"` and no
     component path fields (a path field would replace Cursor's default `skills/` discovery).
     There is no `.cursor-plugin/marketplace.json`: this is a single-plugin repo.
   - skills.sh (`npx skills add rjstone/github-ninja-plugin`): no manifest; it finds `skills/`.

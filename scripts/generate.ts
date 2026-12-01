@@ -348,9 +348,10 @@ export function plan(root: string, configPath = join(root, 'plugin.config.json')
   }
   if (on.cursor) {
     files.set('.cursor-plugin/plugin.json', json(merge(clean({
-      // Only documented fields: no `displayName`, `author` without `url`, and `logo` written
-      // as the docs show it (relative, no `./`).
-      ...common, author: clean({ name: c.author.name, email: c.author.email }), logo: c.icon,
+      // As the docs and Cursor's official plugin-template show: `displayName` (the template
+      // sets it), `author` without `url`, and `logo` relative with no `./`.
+      ...common, author: clean({ name: c.author.name, email: c.author.email }),
+      displayName: c.displayName, logo: c.icon,
       // Cursor expands ${CLAUDE_PLUGIN_ROOT} but not ${PLUGIN_ROOT} (conflict 2).
       mcpServers: mcp ? './.mcp.json' : undefined,
       hooks: exists('hooks/hooks-cursor.json') ? './hooks/hooks-cursor.json' : undefined,
@@ -397,11 +398,9 @@ export function plan(root: string, configPath = join(root, 'plugin.config.json')
         commands: [], hooks: [], mcpServers: [], reminders: [],
       },
     }, c.muse)));
-    files.set('.muse-plugin/marketplace.json', json({
-      name: c.name, description: c.description,
-      owner: clean({ name: c.author.name, email: c.author.email }),
-      plugins: [{ name: c.name, description: c.description, version: c.version, source: './', author }],
-    }));
+    // No .muse-plugin/marketplace.json: Muse reads marketplace.json, .agents/plugins/ or
+    // .claude-plugin/marketplace.json (the last is generated for Claude). It stays in
+    // FIXED_OUTPUTS so a copy from an older build is removed as a leftover.
   }
 
   // package.json: always written (it also holds the dev scripts); opencode and Pi add to it.

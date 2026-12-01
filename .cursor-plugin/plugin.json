@@ -22,5 +22,6 @@
     "secret-scanning",
     "security"
   ],
+  "displayName": "GitHub Ninja",
   "logo": "assets/icon.png"
 }

@@ -64,12 +64,13 @@ test('writes every enabled manifest, then --check is clean', () => {
   assert.deepEqual(pkg.pi, { skills: ['./skills'] });
 });
 
-test('Cursor and Kimi manifests carry only documented fields', () => {
+test('Cursor and Kimi manifests carry the fields their docs and official examples use', () => {
   const root = fixture(config({ author: { name: 'someone', email: 'a@b.c', url: 'https://b.c' } }));
   put(root, '.opencode/plugins/demo-plugin.js', 'export default {};');
   write(root, plan(root));
   const cursor = read(root, '.cursor-plugin/plugin.json');
-  assert.equal('displayName' in cursor, false);
+  // Cursor's official plugin-template sets displayName, though its reference page does not list it.
+  assert.equal(cursor.displayName, 'Demo');
   assert.equal(cursor.logo, 'assets/icon.png');
   assert.deepEqual(cursor.author, { name: 'someone', email: 'a@b.c' });
   const kimi = read(root, '.kimi-plugin/plugin.json');
@@ -344,4 +345,16 @@ test('changelog.commitPreprocessors go into cliff.toml before the commit parsers
   assert.ok(toml.includes(`commit_preprocessors = [\n${line}\n]\ncommit_parsers = [`), toml);
   const bad = plan(fixture(config({ changelog: { commitPreprocessors: [{ pattern: 1 }] } })));
   assert.ok(bad.errors.some((e) => /changelog\.commitPreprocessors/.test(e)), bad.errors.join('\n'));
+});
+
+test('Muse gets only .muse-plugin/plugin.json; an old .muse-plugin/marketplace.json is a leftover', () => {
+  const root = fixture();
+  put(root, '.opencode/plugins/demo-plugin.js', 'export default {};');
+  put(root, '.muse-plugin/marketplace.json', '{}');
+  const p = plan(root);
+  assert.equal(p.files.has('.muse-plugin/marketplace.json'), false);
+  assert.deepEqual(diff(root, p).leftover, ['.muse-plugin/marketplace.json']);
+  write(root, p);
+  assert.equal(existsSync(join(root, '.muse-plugin/marketplace.json')), false);
+  assert.equal(read(root, '.muse-plugin/plugin.json').name, read(root, 'plugin.json').name);
 });
