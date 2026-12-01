@@ -6,13 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# assets/icon.png is the one to edit; Claude Code finds the copy in .claude-plugin/ (the
-# manifest has no "icon" key: the claude.ai marketplace sync warns about it as unknown).
-cmp assets/icon.png .claude-plugin/icon.png || {
-  echo "::error file=.claude-plugin/icon.png::differs from assets/icon.png (copy it again)"
-  exit 1
-}
-python3 scripts/build_skills_index.py --check
+# The generator's checks (from the template): its tests, every generated file up to date
+# (manifests, .claude-plugin/icon.png, skills/index.json, cliff.toml, package.json), types.
+npm test
+node scripts/build.ts --check
+npm run typecheck
 python3 scripts/check_skill_versions.py "${CI_BASE_SHA:-}"
 python3 -m unittest discover -s tests -v
 python3 scripts/pins.py --check

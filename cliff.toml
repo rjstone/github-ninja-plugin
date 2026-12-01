@@ -1,3 +1,4 @@
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. Change the config and rebuild.
 # git-cliff config: https://git-cliff.org/docs/configuration
 # Generate:  npx git-cliff@2.14.2 -o CHANGELOG.md                (all releases + unreleased)
 # Release:   npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md   (before tagging vX.Y.Z)
@@ -35,8 +36,6 @@ conventional_commits = true
 filter_unconventional = false
 split_commits = false
 protect_breaking_commits = true
-# A squash merge that kept GitHub's "Merge pull request" title has no conventional type. Give
-# such a commit its real title here, above the rule that skips merge commits.
 commit_preprocessors = [
   { pattern = "^Merge pull request #10 from rjstone/feature/workflows-actions-reuse", replace = "feat(skills): add workflows-actions-reuse (#10)" },
 ]

@@ -1,0 +1,36 @@
+{
+  "name": "github-ninja",
+  "version": "0.5.0",
+  "description": "GitHub know-how for coding agents: the gh CLI and API, issues, commits, branches and rebases, CI failure diagnosis, GitHub Actions hardening, efficiency and runtime upgrades, repo security settings audits, npm trusted publishing, Dependabot, secret scanning, CodeQL and file attachments.",
+  "license": "MIT",
+  "author": "rjstone",
+  "homepage": "https://github.com/rjstone/github-ninja-plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rjstone/github-ninja-plugin.git"
+  },
+  "type": "module",
+  "keywords": [
+    "ci",
+    "codeql",
+    "commits",
+    "dependabot",
+    "gh",
+    "git",
+    "github",
+    "github-actions",
+    "issues",
+    "npm",
+    "secret-scanning",
+    "security"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "check": "node scripts/build.ts --check",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "npm install --no-save --no-package-lock --silent typescript@5.9 @types/node@22 && tsc -p ."
+  }
+}
