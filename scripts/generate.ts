@@ -374,6 +374,7 @@ function ciCallers(ci: CiConfig): Map<string, string> {
   const out = new Map<string, string>();
   const withLines = [
     ci.fetchDepth !== undefined ? `      fetch-depth: ${ci.fetchDepth}   # history for checks that compare against the base\n` : '',
+    ci.pluginTests ? `      plugin-tests: true   # claude plugin test\n` : '',
     ci.templateRepo ? `      template-repo: ${ci.templateRepo}   # drift report; see AGENTS.md\n` : '',
   ].join('');
   out.set(CALLER_PATHS.check, fill(CHECK_CALLER, 'check', withLines ? `    with:\n${withLines}` : ''));
@@ -530,7 +531,7 @@ export function plan(root: string, configPath = join(root, 'plugin.config.json')
     scripts: {
       build: 'node scripts/build.ts',
       check: 'node scripts/build.ts --check',
-      test: 'node --test tests/*.test.ts',
+      test: 'node --test .tests/*.test.ts',
       typecheck: 'npm install --no-save --no-package-lock --silent typescript@5.9 @types/node@22 && tsc -p .',
     },
   }), c.packageJson)));

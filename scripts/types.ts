@@ -30,6 +30,7 @@ export interface CiConfig {
   templateRepo?: string; // owner/repo for the drift report; omitted = no drift report
   fetchDepth?: number; // check.yml fetch-depth input (0 = full history); omitted = the shared default
   notifyMarketplace?: boolean; // write the notify-marketplace.yml caller
+  pluginTests?: boolean; // check.yml plugin-tests input (claude plugin test); omitted or false = off
 }
 
 export interface Config {
@@ -169,7 +170,7 @@ export function validateConfig(raw: unknown): string[] {
       errors.push('changelog.commitPreprocessors must be a list of {pattern, replace} strings');
     }
   }
-  if (c.ci === undefined) errors.push('ci is required: {repo, ref, templateRepo?, fetchDepth?, notifyMarketplace?}');
+  if (c.ci === undefined) errors.push('ci is required: {repo, ref, templateRepo?, fetchDepth?, notifyMarketplace?, pluginTests?}');
   else if (!isObject(c.ci)) errors.push('ci must be an object');
   else {
     const OWNER_REPO = /^[\w.-]+\/[\w.-]+$/;
@@ -183,6 +184,9 @@ export function validateConfig(raw: unknown): string[] {
     }
     if (c.ci.notifyMarketplace !== undefined && typeof c.ci.notifyMarketplace !== 'boolean') {
       errors.push('ci.notifyMarketplace must be true or false');
+    }
+    if (c.ci.pluginTests !== undefined && typeof c.ci.pluginTests !== 'boolean') {
+      errors.push('ci.pluginTests must be true or false');
     }
   }
   if (!isObject(c.harnesses)) {

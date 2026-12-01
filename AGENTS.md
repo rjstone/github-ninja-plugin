@@ -18,7 +18,7 @@ only skills; commands, agents or hooks may follow.
   22.18 or later; `--check` reports a stale or missing file). Never hand-edit a generated file:
   change the config and rebuild. The generator comes from
   [rjstone/harness-plugin-template](https://github.com/rjstone/harness-plugin-template):
-  `scripts/build.ts`, `generate.ts`, `types.ts`, `frontmatter.ts`, `tests/build.test.ts`,
+  `scripts/build.ts`, `generate.ts`, `types.ts`, `frontmatter.ts`, `.tests/build.test.ts`,
   `tsconfig.json` and `scripts/release.sh` are the template's files, so fix them there first,
   then copy them here. Its `DESIGN.md` lists the files each harness looks for. Turn a harness on
   in `harnesses` to add its manifest.

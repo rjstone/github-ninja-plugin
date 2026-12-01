@@ -407,6 +407,33 @@ test('neither fetchDepth nor templateRepo gives no with:', () => {
   assert.ok(!/with:/.test(checkYml(ci({}))));
 });
 
+test('ci.pluginTests true alone gives a with: block holding only plugin-tests', () => {
+  const t = checkYml(ci({ pluginTests: true }));
+  assert.match(t, /^    with:\n      plugin-tests: true   # claude plugin test\n/m);
+  assert.equal(t.match(/^\s*with:/gm)?.length, 1);
+});
+
+test('ci.pluginTests and ci.templateRepo share one with: block', () => {
+  const t = checkYml(ci({ pluginTests: true, templateRepo: 'alice/tpl' }));
+  assert.equal(t.match(/^\s*with:/gm)?.length, 1);
+  assert.match(t, /^      plugin-tests: true   # claude plugin test\n/m);
+  assert.match(t, /^      template-repo: alice\/tpl .*\n/m);
+});
+
+test('ci.pluginTests false or unset changes nothing', () => {
+  for (const extra of [{}, { templateRepo: 'alice/tpl' }, { fetchDepth: 0 }]) {
+    const base = checkYml(ci(extra));
+    assert.equal(checkYml(ci({ ...extra, pluginTests: false })), base);
+    assert.ok(!base.includes('plugin-tests'));
+  }
+});
+
+test('ci.pluginTests must be a boolean', () => {
+  const p = plan(fixture(config({ ci: ci({ pluginTests: 'true' }) })));
+  assert.equal(p.files.size, 0);
+  assert.match(p.errors.join('\n'), /ci\.pluginTests/);
+});
+
 test('the notify caller does not hard-code the marketplace repo in its comments', () => {
   const root = fixture(config({ ci: ci({ notifyMarketplace: true }) }));
   write(root, plan(root));
