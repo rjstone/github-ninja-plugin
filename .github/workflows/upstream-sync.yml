@@ -79,7 +79,7 @@ jobs:
           esac
       - name: Regenerate skills/index.json
         if: steps.sync.outputs.changed == 'true'
-        run: python3 scripts/build_skills_index.py
+        run: node scripts/build.ts
       - name: Repo checks
         if: steps.sync.outputs.changed == 'true'
         env:

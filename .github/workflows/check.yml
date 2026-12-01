@@ -1,5 +1,6 @@
-# Runs this repo's checks (scripts/ci.sh: icon copy, skills/index.json up to date, skill version
-# bumps, script tests, tool and action pins), Claude Code validation and, on main, the badges.
+# Runs this repo's checks (scripts/ci.sh: generator tests, generated files up to date, types,
+# skill version bumps, script tests, tool and action pins), Claude Code validation and, on main,
+# the badges.
 # The steps live in rjstone/plugin-ci (reusable workflow, called at @main).
 name: check
 on: [push, pull_request, workflow_dispatch]   # workflow_dispatch: release.yml starts it after a manual release

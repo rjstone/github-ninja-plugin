@@ -14,22 +14,35 @@ only skills; commands, agents or hooks may follow.
   `skills/<name>/SKILL.md` (no per-harness copies, no symlinks: Windows needs admin rights for
   them). A format that needs files elsewhere points its manifest at `skills/` or has a script
   generate the copy.
+- **Every manifest is generated** from `plugin.config.json` by `node scripts/build.ts` (Node
+  22.18 or later; `--check` reports a stale or missing file). Never hand-edit a generated file:
+  change the config and rebuild. The generator comes from
+  [rjstone/harness-plugin-template](https://github.com/rjstone/harness-plugin-template):
+  `scripts/build.ts`, `generate.ts`, `types.ts`, `frontmatter.ts`, `tests/build.test.ts`,
+  `tsconfig.json` and `scripts/release.sh` are the template's files, so fix them there first,
+  then copy them here. Its `DESIGN.md` lists the files each harness looks for. Turn a harness on
+  in `harnesses` to add its manifest.
 - Per-format files:
   - Claude Code: `.claude-plugin/plugin.json` (the plugin) and `.claude-plugin/marketplace.json`
-    (a one-plugin local marketplace, source `./`). Skills are found in `skills/` by default.
+    (a one-plugin local marketplace, source `./`), both generated. Skills are found in `skills/`
+    by default.
+  - Cursor: `.cursor-plugin/plugin.json`, generated, with `displayName` (as Cursor's official
+    plugin-template sets it), `"logo": "assets/icon.png"` and no
+    component path fields (a path field would replace Cursor's default `skills/` discovery).
+    There is no `.cursor-plugin/marketplace.json`: this is a single-plugin repo.
   - skills.sh (`npx skills add rjstone/github-ninja-plugin`): no manifest; it finds `skills/`.
     `skills.sh.json` (hand-written) only groups the skills on the repo's skills.sh page. Add a
     new skill to a group there; skills.sh re-reads the file when someone installs from the repo
     with the `skills` CLI, telemetry on.
-  - opencode HTTP catalog: `skills/index.json`, **generated** by
-    `python3 scripts/build_skills_index.py` (never hand-edit; `--check` reports it stale).
+  - opencode HTTP catalog: `skills/index.json`, generated (it lists each skill's files and
+    `metadata.version`).
   - Code that only one harness can run (an opencode plugin package, a Codex manifest if Codex
     stops reading the Claude one) goes in a top-level folder named after that harness
     (`opencode/`, `codex/`).
 - The plugin icon is `assets/icon.png` (square PNG, 512-2048 px, under 2 MB; no SVG or WebP),
-  the one to edit. An identical copy sits at `.claude-plugin/icon.png`, where Claude Code finds
-  it; CI fails if the copy differs. `.claude-plugin/plugin.json` has no `"icon"` key: the
-  claude.ai marketplace sync (Agent SDK) warns about it as an unknown key (2026-11-28).
+  the one to edit. The generator copies it to `.claude-plugin/icon.png` and points Cursor's
+  `logo` at it. `.claude-plugin/plugin.json` has no `"icon"` key: the claude.ai marketplace sync
+  (Agent SDK) warns about it as an unknown key (2026-11-28).
 - Keep `README.md`'s skill table and install section in sync with `skills/` and the formats.
 
 ## Skills
@@ -77,7 +90,7 @@ only skills; commands, agents or hooks may follow.
   branch unless you mean to take it over.
 - **Every change to a skill bumps its `metadata.version`** (CI fails otherwise:
   `scripts/check_skill_versions.py`): major for breaking or rewritten guidance, minor for new
-  material, patch for fixes and upstream wording updates. Then regenerate `skills/index.json`.
+  material, patch for fixes and upstream wording updates. Then rebuild (`node scripts/build.ts`) to refresh `skills/index.json`.
 - Prefer stdlib-only Python for any script a skill ships, so it runs without an install step.
 
 ## Privacy and safety
@@ -90,24 +103,25 @@ private repositories or machines.
 - **Conventional commits**: `feat:`, `fix:`, `docs:`, `refactor:`, `perf:`, `test:`,
   `chore:`/`ci:`/`build:`, optional scope (`feat(skills): ...`), `!` or a `BREAKING CHANGE:`
   footer for breaking changes. git-cliff groups the changelog by these (`cliff.toml`).
-- The plugin version (`.claude-plugin/plugin.json` `version`) is the bundle's release version;
+- The plugin version (`version` in `plugin.config.json`, written into every manifest) is the
+  bundle's release version;
   each skill also has its own `metadata.version`. Adding or removing a skill is at least a minor
   plugin bump.
 - **`CHANGELOG.md` is generated**: never edit it by hand
   (`npx git-cliff@2.14.2 -o CHANGELOG.md`).
   `cliff.toml` skips merge commits. A pull request that was squash-merged under GitHub's default
-  "Merge pull request #N" title is then skipped too: give it its real conventional title with a
-  `commit_preprocessors` line in `cliff.toml` (see the one for #10), or squash with a
-  conventional title in the first place.
+  "Merge pull request #N" title is then skipped too: give it its real conventional title in
+  `changelog.commitPreprocessors` in `plugin.config.json` (see the one for #10; the generator
+  writes it into `cliff.toml`), or squash with a conventional title in the first place.
 - Commit straight to `main` unless a change is large enough to want review on a branch.
 
 Releasing `vX.Y.Z`, either way:
 
 - **From a clone** (people and agents; no tag to push):
-  1. `bash scripts/release.sh X.Y.Z`: sets `version` in `.claude-plugin/plugin.json` and
-     regenerates `CHANGELOG.md`.
-  2. Commit both as `chore(release): vX.Y.Z` and push `main`, with that commit as the newest one
-     of the push.
+  1. `bash scripts/release.sh X.Y.Z`: sets `version` in `plugin.config.json`, rebuilds the
+     generated files and regenerates `CHANGELOG.md`.
+  2. Commit everything as `chore(release): vX.Y.Z` and push `main`, with that commit as the
+     newest one of the push.
 - **From GitHub**: Actions > release > Run workflow, with `bump` (patch, minor or major) or an
   exact `version`. The workflow runs `scripts/release.sh` and pushes the release commit itself.
 
@@ -133,14 +147,16 @@ contract). On every push and pull request it runs `bash scripts/ci.sh`, then
 `fetch-depth: 0` because the skill version check needs history. `release.yml` and
 `notify-marketplace.yml` are thin callers too.
 
-`scripts/ci.sh` holds this repo's own checks, in this order: the icon copy matches,
-`skills/index.json` is up to date, changed skills bumped `metadata.version` (against
-`CI_BASE_SHA`; no base means nothing to compare), the `tests/` unit tests, and `pins.py --check`.
+`scripts/ci.sh` holds this repo's own checks, in this order: the generator's tests
+(`npm test`), every generated file up to date (`node scripts/build.ts --check`: manifests, the
+icon copy, `skills/index.json`, `cliff.toml`, `package.json`), `npm run typecheck`, changed
+skills bumped `metadata.version` (against `CI_BASE_SHA`; no base means nothing to compare), the
+`tests/` Python unit tests, and `pins.py --check`.
 When `CI_BADGES` is set it appends the `skills` badge line. It works with no environment set and
 never runs `claude plugin validate`.
 
 `upstream-sync.yml` runs the same checks before it pushes its branch: it regenerates
-`skills/index.json`, runs `bash scripts/ci.sh` and then the shared `validate` action
+`skills/index.json` (`node scripts/build.ts`), runs `bash scripts/ci.sh` and then the shared `validate` action
 (PRs pushed with `GITHUB_TOKEN` don't start `check.yml`; an optional GitHub App token does:
 variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`). With `GITHUB_TOKEN`, the repo
 setting "Allow GitHub Actions to create and approve pull requests" must be on.

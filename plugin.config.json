@@ -1,0 +1,53 @@
+{
+  "name": "github-ninja",
+  "displayName": "GitHub Ninja",
+  "version": "0.5.0",
+  "description": "GitHub know-how for coding agents: the gh CLI and API, issues, commits, branches and rebases, CI failure diagnosis, GitHub Actions hardening, efficiency and runtime upgrades, repo security settings audits, npm trusted publishing, Dependabot, secret scanning, CodeQL and file attachments.",
+  "shortDescription": "GitHub know-how for agents",
+  "author": {
+    "name": "rjstone"
+  },
+  "homepage": "https://github.com/rjstone/github-ninja-plugin",
+  "repository": "https://github.com/rjstone/github-ninja-plugin",
+  "license": "MIT",
+  "keywords": [
+    "ci",
+    "codeql",
+    "commits",
+    "dependabot",
+    "gh",
+    "git",
+    "github",
+    "github-actions",
+    "issues",
+    "npm",
+    "secret-scanning",
+    "security"
+  ],
+  "icon": "assets/icon.png",
+  "category": "Developer Tools",
+  "harnesses": {
+    "agentPlugins": false,
+    "claude": true,
+    "cursor": true,
+    "antigravity": false,
+    "gemini": false,
+    "copilotExtras": false,
+    "opencodeCatalog": true,
+    "opencode": false,
+    "pi": false,
+    "kimi": false,
+    "muse": false
+  },
+  "claudeMarketplace": {
+    "description": "Single-plugin marketplace for github-ninja. The plugin is the repository root; its skills live in skills/."
+  },
+  "changelog": {
+    "commitPreprocessors": [
+      {
+        "pattern": "^Merge pull request #10 from rjstone/feature/workflows-actions-reuse",
+        "replace": "feat(skills): add workflows-actions-reuse (#10)"
+      }
+    ]
+  }
+}

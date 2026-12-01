@@ -65,6 +65,14 @@ uninstall the extension, if you don't want that.
 Or straight from this repository: `/plugin marketplace add rjstone/github-ninja-plugin`, then
 `/plugin install github-ninja@github-ninja`.
 
+**Cursor**
+
+For a local install, clone this repository into `~/.cursor/plugins/local/github-ninja` and
+reload the window. Cursor loads `.cursor-plugin/plugin.json` and finds the skills in `skills/`
+by default. To submit the plugin for review, use the
+[Cursor Marketplace publish form](https://cursor.com/marketplace/publish); it is not listed on
+the marketplace yet.
+
 **skills.sh** (Claude Code, Codex, Cursor, opencode and other agents)
 
 ```
