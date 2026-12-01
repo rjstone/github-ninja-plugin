@@ -1,7 +1,6 @@
-# Runs this repo's checks (scripts/ci.sh: generator tests, generated files up to date, types,
-# skill version bumps, script tests, tool and action pins), Claude Code validation and, on main,
-# the badges.
-# The steps live in rjstone/plugin-ci (reusable workflow, called at @main).
+# Runs this repo's checks (scripts/ci.sh), Claude Code validation and, on main, the badges.
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. The steps live in the
+# CI repo named by `ci.repo` (reusable workflow, called at `ci.ref`).
 name: check
 on: [push, pull_request, workflow_dispatch]   # workflow_dispatch: release.yml starts it after a manual release
 permissions:
@@ -10,6 +9,6 @@ jobs:
   check:
     permissions:
       contents: write   # for the nested badges job; the nested check job lowers it to read
-    uses: rjstone/plugin-ci/.github/workflows/check.yml@main
+    uses: rjstone/plugin-marketplace/.github/workflows/plugin-check.yml@main
     with:
-      fetch-depth: 0   # the skill version check needs history
+      fetch-depth: 0   # history for checks that compare against the base

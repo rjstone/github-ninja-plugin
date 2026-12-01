@@ -16,6 +16,7 @@ function config(over: Record<string, unknown> = {}) {
     shortDescription: 'Demo', author: { name: 'someone' }, license: 'MIT', keywords: ['demo'],
     icon: 'assets/icon.png', category: 'Developer Tools',
     harnesses: Object.fromEntries(HARNESSES.map((h) => [h, true])),
+    ci: { repo: 'rjstone/plugin-marketplace', ref: 'main', templateRepo: 'rjstone/harness-plugin-template', notifyMarketplace: true },
     ...over,
   };
 }
@@ -357,4 +358,91 @@ test('Muse gets only .muse-plugin/plugin.json; an old .muse-plugin/marketplace.j
   write(root, p);
   assert.equal(existsSync(join(root, '.muse-plugin/marketplace.json')), false);
   assert.equal(read(root, '.muse-plugin/plugin.json').name, read(root, 'plugin.json').name);
+});
+
+const CALLERS = ['check', 'release', 'notify-marketplace'];
+const ci = (over: Record<string, unknown>) => ({ repo: 'alice/market', ref: 'main', ...over });
+
+test('callers follow ci.repo and ci.ref', () => {
+  const root = fixture(config({ ci: ci({ ref: 'v2/x', notifyMarketplace: true }) }));
+  write(root, plan(root));
+  for (const n of CALLERS) {
+    const t = readFileSync(join(root, `.github/workflows/${n}.yml`), 'utf8');
+    assert.match(t, new RegExp(`^ +uses: alice/market/\\.github/workflows/plugin-${n}\\.yml@v2/x$`, 'm'));
+    assert.ok(!t.includes('plugin-ci'));
+  }
+});
+
+test('template-repo follows ci.templateRepo, and is absent when unset', () => {
+  const root = fixture(config({ ci: ci({ templateRepo: 'alice/tpl' }) }));
+  write(root, plan(root));
+  assert.match(readFileSync(join(root, '.github/workflows/check.yml'), 'utf8'), /^ +template-repo: alice\/tpl/m);
+  const root2 = fixture(config({ ci: ci({}) }));
+  write(root2, plan(root2));
+  const t2 = readFileSync(join(root2, '.github/workflows/check.yml'), 'utf8');
+  assert.ok(!t2.includes('template-repo'));
+  assert.ok(!/^\s*with:\s*$/m.test(t2), 'no bare `with:` (it would be YAML null)');
+  assert.ok(t2.endsWith('@main\n'));
+});
+
+function checkYml(c: Record<string, unknown>) {
+  const root = fixture(config({ ci: c }));
+  write(root, plan(root));
+  return readFileSync(join(root, '.github/workflows/check.yml'), 'utf8');
+}
+
+test('ci.fetchDepth alone gives a with: block holding only fetch-depth', () => {
+  const t = checkYml(ci({ fetchDepth: 0 }));
+  assert.match(t, /^    with:\n      fetch-depth: 0   # history for checks that compare against the base\n/m);
+  assert.ok(!t.includes('template-repo'));
+});
+
+test('ci.fetchDepth and ci.templateRepo share one with: block', () => {
+  const t = checkYml(ci({ fetchDepth: 0, templateRepo: 'alice/tpl' }));
+  assert.equal(t.match(/^\s*with:/gm)?.length, 1);
+  assert.match(t, /^    with:\n      fetch-depth: 0 .*\n      template-repo: alice\/tpl .*\n/m);
+});
+
+test('neither fetchDepth nor templateRepo gives no with:', () => {
+  assert.ok(!/with:/.test(checkYml(ci({}))));
+});
+
+test('the notify caller does not hard-code the marketplace repo in its comments', () => {
+  const root = fixture(config({ ci: ci({ notifyMarketplace: true }) }));
+  write(root, plan(root));
+  const head = readFileSync(join(root, '.github/workflows/notify-marketplace.yml'), 'utf8').split('\n')[0];
+  assert.ok(!head.includes('rjstone/plugin-marketplace'));
+});
+
+test('the notify caller is written only when asked, and an existing one survives', () => {
+  const root = fixture(config({ ci: ci({ notifyMarketplace: false }) }));
+  const p = plan(root);
+  assert.ok(p.files.has('.github/workflows/check.yml'));
+  assert.ok(!p.files.has('.github/workflows/notify-marketplace.yml'));
+  put(root, '.github/workflows/notify-marketplace.yml', 'hand kept\n');
+  write(root, p);
+  assert.equal(readFileSync(join(root, '.github/workflows/notify-marketplace.yml'), 'utf8'), 'hand kept\n');
+  assert.deepEqual(diff(root, plan(root)).leftover, []);
+});
+
+test('bad ci values are rejected', () => {
+  const bad: Record<string, unknown>[] = [
+    ci({ repo: 'nope' }), ci({ repo: 'a/b/c' }), ci({ repo: 'a b/c' }), ci({ repo: '' }),
+    ci({ ref: '' }), ci({ ref: 'a b' }), ci({ ref: 'x;y' }), ci({ templateRepo: 'nope' }),
+    ci({ notifyMarketplace: 'yes' }),
+    ci({ fetchDepth: -1 }), ci({ fetchDepth: 1.5 }), ci({ fetchDepth: '0' }), 'str' as unknown as Record<string, unknown>,
+  ];
+  for (const b of bad) {
+    const p = plan(fixture(config({ ci: b })));
+    assert.equal(p.files.size, 0, JSON.stringify(b));
+    assert.match(p.errors.join('\n'), /ci/, JSON.stringify(b));
+  }
+});
+
+test('ci is required', () => {
+  const c = config() as Record<string, unknown>;
+  delete c.ci;
+  const p = plan(fixture(c));
+  assert.equal(p.files.size, 0);
+  assert.match(p.errors.join('\n'), /ci is required/);
 });

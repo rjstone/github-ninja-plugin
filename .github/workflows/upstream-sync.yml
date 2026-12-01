@@ -85,7 +85,7 @@ jobs:
         env:
           CI_BASE_SHA: HEAD
         run: bash scripts/ci.sh
-      - uses: rjstone/plugin-ci/actions/validate@main
+      - uses: rjstone/plugin-marketplace/ci/actions/validate@main
         if: steps.sync.outputs.changed == 'true'
       - name: Push the branch and open or update the PR
         env:

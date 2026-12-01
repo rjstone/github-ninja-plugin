@@ -23,6 +23,15 @@ export interface Author {
   url?: string;
 }
 
+// The shared CI the generated workflow callers point at (a copy of rjstone/plugin-marketplace's ci/).
+export interface CiConfig {
+  repo: string; // owner/repo that holds the reusable plugin-*.yml workflows
+  ref: string; // branch or tag of that repo
+  templateRepo?: string; // owner/repo for the drift report; omitted = no drift report
+  fetchDepth?: number; // check.yml fetch-depth input (0 = full history); omitted = the shared default
+  notifyMarketplace?: boolean; // write the notify-marketplace.yml caller
+}
+
 export interface Config {
   name: string;
   displayName: string;
@@ -37,6 +46,7 @@ export interface Config {
   icon: string;
   category: string;
   harnesses: Record<Harness, boolean>;
+  ci: CiConfig;
   // Per-harness extras, merged (deeply) into that harness's manifest only.
   agentPlugins?: Record<string, unknown>;
   codex?: Record<string, unknown>; // merged into plugin.json extensions["com.openai"]
@@ -157,6 +167,22 @@ export function validateConfig(raw: unknown): string[] {
     if (pre !== undefined && (!Array.isArray(pre) || pre.some((p) => !isObject(p)
       || typeof p.pattern !== 'string' || typeof p.replace !== 'string'))) {
       errors.push('changelog.commitPreprocessors must be a list of {pattern, replace} strings');
+    }
+  }
+  if (c.ci === undefined) errors.push('ci is required: {repo, ref, templateRepo?, fetchDepth?, notifyMarketplace?}');
+  else if (!isObject(c.ci)) errors.push('ci must be an object');
+  else {
+    const OWNER_REPO = /^[\w.-]+\/[\w.-]+$/;
+    if (typeof c.ci.repo !== 'string' || !OWNER_REPO.test(c.ci.repo)) errors.push('ci.repo must be owner/repo');
+    if (typeof c.ci.ref !== 'string' || !/^[\w./-]+$/.test(c.ci.ref)) errors.push('ci.ref must be a non-empty branch or tag name ([\\w./-]+)');
+    if (c.ci.templateRepo !== undefined && (typeof c.ci.templateRepo !== 'string' || !OWNER_REPO.test(c.ci.templateRepo))) {
+      errors.push('ci.templateRepo must be owner/repo');
+    }
+    if (c.ci.fetchDepth !== undefined && (typeof c.ci.fetchDepth !== 'number' || !Number.isInteger(c.ci.fetchDepth) || c.ci.fetchDepth < 0)) {
+      errors.push('ci.fetchDepth must be a non-negative integer');
+    }
+    if (c.ci.notifyMarketplace !== undefined && typeof c.ci.notifyMarketplace !== 'boolean') {
+      errors.push('ci.notifyMarketplace must be true or false');
     }
   }
   if (!isObject(c.harnesses)) {

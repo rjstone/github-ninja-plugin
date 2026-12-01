@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# This repo's own checks. CI runs it through the shared check workflow (rjstone/plugin-ci),
+# This repo's own checks. CI runs it through the shared check workflow (rjstone/plugin-marketplace),
 # which also runs `claude plugin validate`; run that yourself before committing.
 # Optional environment: CI_BASE_SHA (commit to compare skill versions with), CI_BADGES (file
 # that extra badge lines are appended to).

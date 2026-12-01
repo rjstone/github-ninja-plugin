@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { parseFrontmatter } from './frontmatter.ts';
 import { nameProblem, repoNameOf, validateConfig } from './types.ts';
-import type { Config, Harness, McpServer, McpSource } from './types.ts';
+import type { CiConfig, Config, Harness, McpServer, McpSource } from './types.ts';
 
 export const AP_PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
 export const AP_MCP_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json';
@@ -30,6 +30,10 @@ const FIXED_OUTPUTS: Record<string, Harness | 'always'> = {
   '.muse-plugin/marketplace.json': 'muse',
   'package.json': 'always',
   'cliff.toml': 'always',
+  '.github/workflows/check.yml': 'always',
+  '.github/workflows/release.yml': 'always',
+  // .github/workflows/notify-marketplace.yml is not listed: it is written when ci.notifyMarketplace
+  // is on and otherwise left alone, so a hand-kept copy is never deleted.
 };
 // Backticks are written as @@TICK@@ because the template is a String.raw literal.
 const CLIFF_TEMPLATE = String.raw`# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. Change the config and rebuild.
@@ -274,6 +278,110 @@ function copilotAgents(root: string, errors: string[]): Map<string, string> {
   return out;
 }
 
+
+// --- CI callers: thin callers of the reusable workflows in ci.repo (rjstone/plugin-marketplace) ---
+// Only the `uses:` line, the `template-repo:` line and the header comment differ from the hand-kept
+// files they replaced. Backticks in the comments are written as @@TICK@@ and "$" before "{{" as @@EXPR@@ (String.raw templates).
+
+const CHECK_CALLER = String.raw`# Runs this repo's checks (scripts/ci.sh), Claude Code validation and, on main, the badges.
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. The steps live in the
+# CI repo named by @@TICK@@ci.repo@@TICK@@ (reusable workflow, called at @@TICK@@ci.ref@@TICK@@).
+name: check
+on: [push, pull_request, workflow_dispatch]   # workflow_dispatch: release.yml starts it after a manual release
+permissions:
+  contents: read
+jobs:
+  check:
+    permissions:
+      contents: write   # for the nested badges job; the nested check job lowers it to read
+    uses: @@USES@@
+@@TEMPLATE@@`;
+
+const RELEASE_CALLER = String.raw`# Releases vX.Y.Z: tags it and publishes a GitHub Release with git-cliff notes, then tells the
+# marketplace (when MARKETPLACE_APP_CLIENT_ID and MARKETPLACE_APP_PRIVATE_KEY are set). Started by
+# a pushed "chore(release): vX.Y.Z" commit, by hand (Run workflow) or by a pushed vX.Y.Z tag.
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. The steps live in the
+# CI repo named by @@TICK@@ci.repo@@TICK@@ (reusable workflow, called at @@TICK@@ci.ref@@TICK@@); see AGENTS.md.
+name: release
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: Or the exact version to release (X.Y.Z); wins over bump
+        required: false
+        type: string
+permissions: {}
+jobs:
+  release:
+    # On a push to main, only a release commit starts a release; other pushes show as skipped.
+    if: "@@EXPR@@{{ github.event_name != 'push' || github.ref_type == 'tag' || startsWith(github.event.head_commit.message, 'chore(release): v') }}"
+    permissions:
+      contents: write   # the release commit, the tag and the GitHub Release
+      actions: write    # to start check.yml on the release commit of a manual run
+    uses: @@USES@@
+    with:
+      bump: @@EXPR@@{{ inputs.bump }}
+      version: @@EXPR@@{{ inputs.version }}
+      client-id: @@EXPR@@{{ vars.MARKETPLACE_APP_CLIENT_ID }}
+    secrets:
+      private-key: @@EXPR@@{{ secrets.MARKETPLACE_APP_PRIVATE_KEY }}
+`;
+
+const NOTIFY_CALLER = String.raw`# Reports a release tag to the marketplace again, by hand (release.yml already does it
+# once for every release).
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. The steps live in the
+# CI repo named by @@TICK@@ci.repo@@TICK@@ (reusable workflow, called at @@TICK@@ci.ref@@TICK@@).
+# Setup in this repo: variable MARKETPLACE_APP_CLIENT_ID and secret MARKETPLACE_APP_PRIVATE_KEY
+# (the GitHub App needs only "Actions: Read and write" on the marketplace repo).
+name: notify-marketplace
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to report (empty = the latest vX.Y.Z tag)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  notify:
+    uses: @@USES@@
+    with:
+      tag: @@EXPR@@{{ inputs.tag }}
+      client-id: @@EXPR@@{{ vars.MARKETPLACE_APP_CLIENT_ID }}
+    secrets:
+      private-key: @@EXPR@@{{ secrets.MARKETPLACE_APP_PRIVATE_KEY }}
+`;
+
+const CALLER_PATHS = {
+  check: '.github/workflows/check.yml',
+  release: '.github/workflows/release.yml',
+  notify: '.github/workflows/notify-marketplace.yml',
+} as const;
+
+function ciCallers(ci: CiConfig): Map<string, string> {
+  const uses = (n: string) => `${ci.repo}/.github/workflows/plugin-${n}.yml@${ci.ref}`;
+  const fill = (t: string, n: string, template = '') => t.replaceAll('@@TICK@@', '`').replaceAll('@@EXPR@@', '$')
+    .replace('@@USES@@', () => uses(n)).replace('@@TEMPLATE@@', () => template);
+  const out = new Map<string, string>();
+  const withLines = [
+    ci.fetchDepth !== undefined ? `      fetch-depth: ${ci.fetchDepth}   # history for checks that compare against the base\n` : '',
+    ci.templateRepo ? `      template-repo: ${ci.templateRepo}   # drift report; see AGENTS.md\n` : '',
+  ].join('');
+  out.set(CALLER_PATHS.check, fill(CHECK_CALLER, 'check', withLines ? `    with:\n${withLines}` : ''));
+  out.set(CALLER_PATHS.release, fill(RELEASE_CALLER, 'release'));
+  if (ci.notifyMarketplace) out.set(CALLER_PATHS.notify, fill(NOTIFY_CALLER, 'notify-marketplace'));
+  return out;
+}
+
 // --- The plan ---------------------------------------------------------------------------------
 
 export function plan(root: string, configPath = join(root, 'plugin.config.json')): Plan {
@@ -429,6 +537,8 @@ export function plan(root: string, configPath = join(root, 'plugin.config.json')
 
   // cliff.toml: always written; the commit link comes from `repository`.
   files.set('cliff.toml', cliffToml(c.repository, c.changelog?.commitPreprocessors));
+
+  for (const [p, t] of ciCallers(c.ci)) files.set(p, t);
 
   return { files, errors, warnings };
 }

@@ -26,6 +26,7 @@
   ],
   "icon": "assets/icon.png",
   "category": "Developer Tools",
+  "ci": {"repo": "rjstone/plugin-marketplace", "ref": "main", "fetchDepth": 0, "notifyMarketplace": true},
   "harnesses": {
     "agentPlugins": false,
     "claude": true,

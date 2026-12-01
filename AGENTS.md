@@ -133,7 +133,7 @@ new tag (otherwise its daily run does). The marketplace step needs the variable
 `MARKETPLACE_APP_CLIENT_ID` and the secret `MARKETPLACE_APP_PRIVATE_KEY` in this repo's Actions
 settings. A pushed commit that isn't a release commit shows the workflow as skipped. A `vX.Y.Z`
 tag pushed by hand is still published. `notify-marketplace.yml` reports a tag to the marketplace
-again, by hand. `rjstone/plugin-ci`'s README has the details.
+again, by hand. `ci/README.md` in `rjstone/plugin-marketplace` has the details.
 
 Tags must be `vX.Y.Z` (the marketplace ignores other forms, including `claude plugin tag`'s
 `name--vX.Y.Z`).
@@ -141,8 +141,9 @@ Tags must be `vX.Y.Z` (the marketplace ignores other forms, including `claude pl
 ## CI
 
 `.github/workflows/check.yml` is a thin caller of the reusable `check` workflow in
-`rjstone/plugin-ci` (called at `@main`; its README documents the inputs and the `scripts/ci.sh`
-contract). On every push and pull request it runs `bash scripts/ci.sh`, then
+`rjstone/plugin-marketplace` (its shared CI, called at `@main`; `ci/README.md` there documents the
+inputs and the `scripts/ci.sh` contract). The three workflow callers are generated from `ci` in
+`plugin.config.json` by `node scripts/build.ts`. On every push and pull request it runs `bash scripts/ci.sh`, then
 `claude plugin validate` in both profiles, and counts the tests from the log. The caller passes
 `fetch-depth: 0` because the skill version check needs history. `release.yml` and
 `notify-marketplace.yml` are thin callers too.
@@ -163,14 +164,14 @@ setting "Allow GitHub Actions to create and approve pull requests" must be on.
 
 README badges are SVG files on the orphan branch `badges`
 (`https://raw.githubusercontent.com/rjstone/github-ninja-plugin/badges/<name>.svg`); no badge
-service is used (the user, 2026-11-28). On pushes to `main`, `plugin-ci` renders them offline and
+service is used (the user, 2026-11-28). On pushes to `main`, the marketplace's shared CI renders them offline and
 force-pushes them as the branch's only commit: `check`, `tests`, `version` and `license` come
 from the shared workflow, and the `skills` line (the count of `skills/*/SKILL.md`) comes from
-`scripts/ci.sh`. `scripts/badges.sh` now lives in `plugin-ci`.
+`scripts/ci.sh`. `scripts/badges.sh` lives in the marketplace's `ci/`.
 The one exception is the skills.sh badge in the README (the user, 2026-11-28): skills.sh serves
 it, and it shows the repo's install count there.
 
-Third-party actions in the shared workflows are pinned to commit SHAs inside `plugin-ci`; here
-the callers reference `rjstone/plugin-ci/...@main`. Workflows in this repo (`upstream-sync.yml`)
+Third-party actions in the shared workflows are pinned to commit SHAs inside the shared CI; here
+the callers reference `rjstone/plugin-marketplace/...@main`. Workflows in this repo (`upstream-sync.yml`)
 pin third-party actions to commit SHAs with the version in a comment and set least-privilege
 `permissions:`. Pass event values to scripts through `env:`, never by `${{ }}` inside `run:`.
