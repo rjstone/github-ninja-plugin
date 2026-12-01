@@ -16,6 +16,15 @@ Medium gaps (Actions and platform depth): none open.
 
 Smaller or niche: none open.
 
+## Template drift report (2026-12-01)
+
+- [ ] Turn on the template drift report. `ci` in `plugin.config.json` has no `templateRepo`, so
+  the generated `check.yml` passes no `template-repo` and CI never compares this repo's shared
+  files with `rjstone/harness-plugin-template`. Also add the `template-reference` marker to
+  `AGENTS.md` (with the template's reference below it), or the drift script's `--apply`
+  rewrites `CLAUDE.md` and drops this repo's lines. Then set
+  `"templateRepo": "rjstone/harness-plugin-template"` and rebuild.
+
 ## Deferred (the user, 2026-11-28)
 
 - **Projects (v2)**: `gh project`, custom fields, automation, GraphQL.
