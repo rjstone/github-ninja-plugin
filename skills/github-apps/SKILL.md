@@ -2,7 +2,8 @@
 name: github-apps
 description: 'Use when a workflow or service needs a token that outlives or outranks GITHUB_TOKEN (cross-repo access, pushes that must trigger other workflows, dispatching workflows in another repo), when choosing between a GitHub App, a personal access token and GITHUB_TOKEN, when minting installation tokens in Actions or code, when verifying GitHub webhooks, or when rotating or storing an App private key.'
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
+  upstream: "None"
 ---
 
 # GitHub Apps
@@ -56,7 +57,7 @@ jobs:
   example:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
