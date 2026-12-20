@@ -3,7 +3,7 @@ name: gh-attach
 description: Uploads a local file (screenshot, image, PDF, zip, video) to GitHub user-attachments, downloads GitHub user-attachments, and embeds local files in a PR, issue, or comment. Use when asked to "attach a screenshot to the PR", "add an image to the issue", "embed before/after screenshots", "attach this file", or "download this GitHub attachment". Powered by `gh-attach`.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   upstream: "https://github.com/sudosubin/gh-attach/tree/04433c2b4104a360b48654880b8bc9e8eb337037/skills/gh-attach"
 ---
 
@@ -14,7 +14,7 @@ metadata:
 ## Prerequisites
 
 ```sh
-gh extension list | grep -q 'gh attach' || gh extension install sudosubin/gh-attach --pin v0.5.1
+gh extension list | grep -q 'gh attach' || gh extension install sudosubin/gh-attach --pin v0.5.2
 ```
 
 Supported images and videos on GitHub Cloud first use the active `gh` token, including legacy PATs, and need no browser session if the upload succeeds. Authentication or permission rejection falls back to matching browser cookies. Other file types, GHES, explicit browser/session options, and JSON fields `id` or `originalName` use the session-cookie flow directly. `gh` authentication selects the matching browser account. To choose a browser, add `--browser <name> --profile <name>`. For headless session-cookie use, set `GH_ATTACH_SESSION_TOKEN` to the bare `user_session` cookie value. Treat it as a full account credential; empty environment values are ignored.
