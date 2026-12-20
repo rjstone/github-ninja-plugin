@@ -2,7 +2,8 @@
 name: github-pages
 description: 'Use when asked to host a static site, docs or demo on GitHub Pages, choose between deploying from a branch and deploying with GitHub Actions, write or fix a Pages deploy workflow, enable or configure Pages through the API, set up a custom domain, DNS and HTTPS, or debug a Pages 404, missing CSS, or a build that does not show up.'
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
+  upstream: "None"
 ---
 
 # GitHub Pages
@@ -74,7 +75,7 @@ jobs:
       # - run: npm ci && npm run build -- --base "$BASE_PATH/"
       #   env:
       #     BASE_PATH: ${{ steps.pages.outputs.base_path }}   # "/<repo>", or "" on a custom domain
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./dist        # the folder holding index.html; the default is _site/
   deploy:
