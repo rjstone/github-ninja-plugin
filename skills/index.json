@@ -44,10 +44,20 @@
     },
     {
       "name": "gh",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "files": [
         "LICENSE.txt",
-        "SKILL.md"
+        "SKILL.md",
+        "references/attachments.md",
+        "references/auth.md",
+        "references/discussions.md",
+        "references/events.md",
+        "references/issue-artifacts.md",
+        "references/issue-relationships.md",
+        "references/other-notes.md",
+        "references/output-and-api.md",
+        "references/reading-files.md",
+        "references/search.md"
       ]
     },
     {
